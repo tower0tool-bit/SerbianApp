@@ -107,6 +107,14 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
             }
         } else if (!started) {
             if (!finished) {
+                Button(
+                    onClick = { startTest() },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = TestBlue, contentColor = Color(0xFF102019)),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(tr("start_test"), fontWeight = FontWeight.Bold)
+                }
                 Text(tr("study_direction"), modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     color = Color(0xFF9DB0A5), fontSize = 13.sp)
                 Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -152,10 +160,6 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
                         }
                     }
                     Text(tr("section_hint"), color = Color(0xFF9DB0A5), fontSize = 12.sp)
-                    Button(onClick = { startTest() }, modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = TestBlue)) {
-                        Text(tr("start_test"))
-                    }
                 }
             }
         } else {
