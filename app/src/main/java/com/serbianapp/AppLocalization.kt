@@ -24,6 +24,8 @@ private val translations = mapOf(
     "continue" to listOf("Продолжить обучение", "Настави учење", "Continue learning", "Weiterlernen", "继续学习", "Continuer l’apprentissage"),
     "course" to listOf("Курс", "Курс", "Course", "Kurs", "课程", "Cours"),
     "study_script" to listOf("На какой письменности учимся?", "Којим писмом учимо?", "Choose your Serbian script", "Serbische Schrift auswählen", "选择塞尔维亚语文字", "Choisissez l’écriture serbe"),
+    "latin_script" to listOf("Латиница", "Латиница", "Latin", "Lateinisch", "拉丁字母", "Latin"),
+    "cyrillic_script" to listOf("Кириллица", "Ћирилица", "Cyrillic", "Kyrillisch", "西里尔字母", "Cyrillique"),
     "study_script_hint" to listOf("Настройка применяется к словарю и тестам. В ответах принимаются обе письменности.", "Подешавање важи за речник и тестове. Оба писма се прихватају у одговорима.", "Used in the dictionary and tests. Both scripts are accepted in answers.", "Gilt für Wörterbuch und Tests. Beide Schriften werden als Antwort akzeptiert.", "应用于词典和测试。两种文字的答案都可接受。", "Utilisé dans le dictionnaire et les tests. Les deux écritures sont acceptées."),
     "start" to listOf("Начать", "Почни", "Start", "Starten", "开始", "Commencer"),
     "lessons" to listOf("Уроки", "Лекције", "Lessons", "Lektionen", "课程", "Leçons"),
