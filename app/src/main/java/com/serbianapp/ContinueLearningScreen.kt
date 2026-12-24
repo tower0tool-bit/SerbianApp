@@ -47,14 +47,9 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     var finished by remember { mutableStateOf(false) }
     var started by remember { mutableStateOf(false) }
 
-    val levels = listOf("Начинающий", "Базовый", "Средний", "Продвинутый", "Профи")
-    val descriptions = listOf(
-        "10 вопросов · 4 варианта ответа",
-        "Квиз и первые задания на написание",
-        "Квиз и написание слов",
-        "Написание и перевод",
-        "Смешанная проверка знаний"
-    )
+    val levels = listOf(tr("beginner"), tr("basic"), tr("intermediate"), tr("advanced"), tr("pro"))
+    val descriptions = (0..4).map { tr("level_desc_$it") }
+    val warnings = (0..4).map { tr("level_warning_$it") }
 
     fun startTest() {
         questions = LearningTestFactory.create(words, section, level, learningRussian)
@@ -80,17 +75,17 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color(0xFFF0F2F5))) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 20.dp, end = 20.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Назад") }
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = tr("back")) }
             Column {
-                Text("Продолжить обучение", color = Color(0xFF1C1E21), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("Твой следующий шаг", color = Color(0xFF65676B), fontSize = 13.sp)
+                Text(tr("continue"), color = Color(0xFF1C1E21), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(tr("progress"), color = Color(0xFF65676B), fontSize = 13.sp)
             }
         }
 
         if (words.isEmpty()) {
             Card(Modifier.padding(20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Словарь ещё не подключён", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(tr("dictionary") + " · " + tr("no_results"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text("Тесты готовы работать с полным словарём. Сейчас в приложении не найден файл serbian_dictionary.csv.")
                     Text("Слов в памяти приложения: 0", color = TestBlue, fontWeight = FontWeight.SemiBold)
                 }
@@ -98,31 +93,31 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
         } else if (finished) {
             Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Тест завершён", fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                Text("$score из 10 правильных", fontSize = 22.sp, color = TestBlue)
-                Text(if (score >= 8) "Отлично! Следующий уровень открыт." else "Нужно набрать 8 из 10, чтобы открыть следующий уровень.")
-                if (wrong.isNotEmpty()) Text("Ошибок: ${wrong.size}. Они будут доступны для повторения.", color = TestRed)
+                Text(tr("test_done"), fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text("$score/10 ${tr("correct_out_of")}", fontSize = 22.sp, color = TestBlue)
+                Text(if (score >= 8) tr("excellent") else tr("need_score"))
+                if (wrong.isNotEmpty()) Text("${tr("errors")}: ${wrong.size}", color = TestRed)
                 Button(onClick = { finished = false; started = false; level = LearningProgressStore.unlockedLevel(context) }) {
-                    Text("К уровням")
+                    Text(tr("to_levels"))
                 }
             }
         } else if (!started) {
             if (!finished) {
-                Text("Направление обучения", modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                Text(tr("study_direction"), modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     color = Color(0xFF65676B), fontSize = 13.sp)
                 Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !learningRussian, onClick = { learningRussian = false },
-                        label = { Text("🇷🇸 Сербский") })
+                        label = { Text("🇷🇸 " + tr("learn_serbian_mode").substringAfter(" ")) })
                     FilterChip(selected = learningRussian, onClick = { learningRussian = true },
-                        label = { Text("🇷🇺 Русский") })
+                        label = { Text("🇷🇺 " + tr("learn_russian_mode").substringAfter(" ")) })
                 }
-                Text("Уровень обучения", modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                Text(tr("study_level"), modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     color = Color(0xFF65676B), fontSize = 13.sp)
                 Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     levels.forEachIndexed { i, title ->
-                        val unlocked = i <= level
+                        val unlocked = true
                         Card(
-                            modifier = Modifier.fillMaxWidth().clickable(enabled = unlocked) { level = i },
+                            modifier = Modifier.fillMaxWidth().clickable { level = i },
                             colors = CardDefaults.cardColors(containerColor = if (level == i) Color(0xFFE7F3FF) else Color.White),
                             shape = RoundedCornerShape(16.dp)
                         ) {
@@ -131,30 +126,31 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                                     Text(title, color = if (unlocked) Color(0xFF1C1E21) else Color(0xFF9A9A9A),
                                         fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                                     Text(descriptions[i], color = Color(0xFF65676B), fontSize = 13.sp)
+                                    Text(warnings[i], color = if (i == 0) TestGreen else TestBlue, fontSize = 11.sp)
                                 }
-                                Text(if (unlocked) if (level == i) "Выбрано" else "Доступен" else "🔒",
+                                Text(if (level == i) tr("selected") else tr("available"),
                                     color = if (unlocked) TestBlue else Color(0xFF9A9A9A), fontSize = 12.sp)
                             }
                         }
                     }
-                    Text("Раздел словаря", color = Color(0xFF65676B), fontSize = 13.sp)
+                    Text(tr("dictionary"), color = Color(0xFF65676B), fontSize = 13.sp)
                     Box {
                         OutlinedButton(onClick = { sectionExpanded = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Раздел $section из ${(words.size + 99) / 100}")
+                            Text("${tr("section")} $section / ${(words.size + 99) / 100}")
                         }
                         DropdownMenu(expanded = sectionExpanded, onDismissRequest = { sectionExpanded = false }) {
                             (1..((words.size + 99) / 100)).forEach { n ->
                                 DropdownMenuItem(
-                                    text = { Text("Раздел $n · слова ${(n - 1) * 100 + 1}–${minOf(n * 100, words.size)}") },
+                                    text = { Text("${tr("section")} $n · ${tr("section_words")} ${(n - 1) * 100 + 1}–${minOf(n * 100, words.size)}") },
                                     onClick = { section = n; sectionExpanded = false }
                                 )
                             }
                         }
                     }
-                    Text("В каждом разделе до 100 слов. Тест состоит из 10 вопросов.", color = Color(0xFF65676B), fontSize = 12.sp)
+                    Text(tr("section_hint"), color = Color(0xFF65676B), fontSize = 12.sp)
                     Button(onClick = { startTest() }, modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = TestBlue)) {
-                        Text("Начать тест · 10 вопросов")
+                        Text(tr("start_test"))
                     }
                 }
             }
@@ -171,7 +167,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White),
                     shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(if (q.writing) "НАПИСАНИЕ" else "ПЕРЕВОД", color = TestBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(if (q.writing) tr("writing") else tr("translation"), color = TestBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text(q.prompt, color = Color(0xFF1C1E21), fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -180,14 +176,14 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                         BasicTextField(value = typed, onValueChange = { if (selected == null) typed = it },
                             modifier = Modifier.fillMaxWidth().padding(18.dp), singleLine = true,
                             textStyle = LocalTextStyle.current.copy(color = Color(0xFF1C1E21), fontSize = 18.sp),
-                            decorationBox = { inner -> if (typed.isEmpty()) Text("Введите по-сербски…", color = Color(0xFF9A9A9A)); inner() })
+                            decorationBox = { inner -> if (typed.isEmpty()) Text(tr("type_serbian"), color = Color(0xFF9A9A9A)); inner() })
                     }
                     Button(onClick = {
                         val normalized = typed.trim().lowercase()
                         val accepted = q.accepted.map { it.trim().lowercase() }
                         submit(normalized in accepted)
                     }, enabled = typed.isNotBlank() && selected == null, modifier = Modifier.fillMaxWidth()) {
-                        Text("Проверить")
+                        Text(tr("check"))
                     }
                 } else {
                     q.options.forEach { option ->
@@ -212,10 +208,10 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                     }
                 }
                 if (selected != null) {
-                    Text(if (selected == "correct") "Верно!" else "Правильный ответ: ${q.answer}",
+                    Text(if (selected == "correct") tr("correct") else "${tr("correct_answer")}: ${q.answer}",
                         color = if (selected == "correct") TestGreen else TestRed, fontWeight = FontWeight.Bold)
                     Button(onClick = { next() }, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (index == 9) "Завершить тест" else "Следующий вопрос")
+                        Text(if (index == 9) tr("finish_test") else tr("next_question"))
                     }
                 }
                 Spacer(Modifier.weight(1f))
