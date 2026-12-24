@@ -124,7 +124,7 @@ object LearningTestFactory {
                 TestQuestion(
                     prompt = word.russian.substringBefore(';').trim(),
                     answer = correct,
-                    accepted = setOf(correct),
+                    accepted = word.acceptedSerbian(),
                     options = (distractors + correct).distinct().shuffled().take(4),
                     writing = false
                 )
