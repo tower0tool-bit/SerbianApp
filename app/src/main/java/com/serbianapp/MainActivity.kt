@@ -1,6 +1,7 @@
 package com.serbianapp
 
 import android.os.Bundle
+import android.view.Surface
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -9,6 +10,9 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -35,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.serbianapp.data.PhrasebookRepository
 import com.serbianapp.data.DictionaryRepository
 import com.serbianapp.data.SerbianAlphabet
+import com.serbianapp.data.LearningProgressStore
 
 private val Blue = Color(0xFF1877F2)
 private val Page = Color(0xFFF0F2F5)
@@ -44,7 +49,25 @@ private val Muted = Color(0xFF65676B)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestHighRefreshRate()
         setContent { SerbianApp() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        requestHighRefreshRate()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun requestHighRefreshRate() {
+        val modes = if (android.os.Build.VERSION.SDK_INT >= 23) display?.supportedModes?.toList().orEmpty() else emptyList()
+        val preferred = modes.maxByOrNull { it.refreshRate } ?: return
+        if (preferred.refreshRate >= 90f) {
+            window.attributes = window.attributes.apply { preferredDisplayModeId = preferred.modeId }
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                window.decorView.setFrameRate(preferred.refreshRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+            }
+        }
     }
 }
 
@@ -94,12 +117,10 @@ private fun SerbianApp() {
                     val icons = listOf(Icons.Default.Home, Icons.Default.Book, Icons.Default.Chat, Icons.Default.Person)
                     Row(
                         Modifier.fillMaxWidth(0.90f).widthIn(max = 440.dp)
-                            .height(68.dp)
-                            .shadow(10.dp, RoundedCornerShape(24.dp))
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(Color.White.copy(alpha = 0.58f))
-                            .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(24.dp))
-                            .padding(horizontal = 7.dp, vertical = 5.dp),
+                            .height(62.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(Color.White.copy(alpha = 0.24f))
+                            .padding(horizontal = 7.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         labels.forEachIndexed { i, label ->
@@ -114,7 +135,7 @@ private fun SerbianApp() {
                             ) {
                                 Box(
                                     Modifier.clip(RoundedCornerShape(14.dp))
-                                        .background(if (selected) Color(0xFFE7F3FF).copy(alpha = 0.82f) else Color.Transparent)
+                                        .background(if (selected) Color(0xFFE7F3FF).copy(alpha = 0.55f) else Color.Transparent)
                                         .padding(horizontal = 15.dp, vertical = 3.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -213,8 +234,12 @@ private fun DictionaryScreen() {
         val parts = entry.split("|||", limit = 2)
         if (parts.size == 2) parts[0] to parts[1] else null
     } }
+    var selectedCategory by remember { mutableStateOf("all") }
+    val dictionaryCategories = listOf("all", "numbers", "questions", "greetings", "daily", "family", "food", "travel", "time", "work")
     val filtered = words.filter { (latin, cyr, ru) ->
-        query.isBlank() || latin.contains(query, true) || cyr.contains(query, true) || ru.contains(query, true)
+        val matchesQuery = query.isBlank() || latin.contains(query, true) || cyr.contains(query, true) || ru.contains(query, true)
+        val matchesCategory = selectedCategory == "all" || dictionaryCategory(ru) == selectedCategory
+        matchesQuery && matchesCategory
     }
     val filteredReview = reviewWords.filter { (prompt, answer) ->
         query.isBlank() || prompt.contains(query, true) || answer.contains(query, true)
@@ -224,6 +249,13 @@ private fun DictionaryScreen() {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = !showingReview, onClick = { showingReview = false }, label = { Text(tr("all_words")) })
             FilterChip(selected = showingReview, onClick = { showingReview = true }, label = { Text("${tr("review")} (${reviewWords.size})") })
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            dictionaryCategories.forEach { category ->
+                FilterChip(selected = selectedCategory == category, onClick = { selectedCategory = category },
+                    label = { Text(tr("cat_$category"), maxLines = 1) })
+            }
         }
         if (!showingReview) Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
@@ -306,6 +338,38 @@ private fun DictionaryScreen() {
     }
 }
 
+private fun dictionaryCategory(value: String): String {
+    val v = value.lowercase()
+    return when {
+        Regex("""\\b(ноль|один|одна|одно|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|сто|тысяча|первый|второй|третий)\\b""").containsMatchIn(v) -> "numbers"
+        Regex("""\\b(кто|что|где|куда|откуда|когда|почему|зачем|как|сколько|какой|какая|какое|которые|ли)\\b""").containsMatchIn(v) || v.contains("?") -> "questions"
+        Regex("""\\b(привет|здравств|добрый день|доброе утро|спасибо|пожалуйста|извините|простите|поздрав|до свидания|пока|здравствуйте)\\b""").containsMatchIn(v) -> "greetings"
+        Regex("""\\b(мама|папа|мать|отец|сын|дочь|брат|сестра|семья|муж|жена|бабуш|дедуш)\\b""").containsMatchIn(v) -> "family"
+        Regex("""\\b(хлеб|вода|молоко|кофе|чай|мясо|рыба|сыр|суп|еда|пить|есть|завтрак|обед|ужин|ресторан|вкусн)\\b""").containsMatchIn(v) -> "food"
+        Regex("""\\b(автобус|поезд|машин|автомобил|улиц|дорог|билет|вокзал|аэропорт|ехать|ехать|такси|транспорт)\\b""").containsMatchIn(v) -> "travel"
+        Regex("""\\b(час|минута|секунд|день|недел|месяц|год|сегодня|завтра|вчера|утро|вечер|ночь|время)\\b""").containsMatchIn(v) -> "time"
+        Regex("""\\b(работ|офис|професс|зарплат|деньг|цена|купить|продать|магазин|оплат|стоим)\\b""").containsMatchIn(v) -> "work"
+        else -> "daily"
+    }
+}
+
+private fun phraseGroup(title: String): String {
+    val t = title.lowercase()
+    return when {
+        t.contains("знаком") -> "communication"
+        t.contains("семь") -> "family"
+        t.contains("дом") || t.contains("квартир") -> "home"
+        t.contains("город") || t.contains("транспорт") -> "city"
+        t.contains("покуп") || t.contains("услуг") || t.contains("сервис") -> "shopping"
+        t.contains("досуг") -> "leisure"
+        t.contains("ед") || t.contains("пищ") -> "food"
+        t.contains("путеше") -> "travel"
+        t.contains("здоров") -> "health"
+        t.contains("ден") || t.contains("офис") -> "work"
+        else -> "culture"
+    }
+}
+
 private fun serbianPronunciation(value: String): String {
     val rules = listOf(
         "dž" to "дж", "lj" to "ль", "nj" to "нь",
@@ -330,9 +394,19 @@ private fun PhrasebookScreen() {
     val context = LocalContext.current
     var topics by remember { mutableStateOf(emptyList<com.serbianapp.data.PhraseTopic>()) }
     var expanded by remember { mutableIntStateOf(-1) }
+    var selectedCategory by remember { mutableStateOf("all") }
+    val phraseCategories = listOf("all", "communication", "family", "home", "city", "shopping", "leisure", "food", "travel", "health", "work", "culture")
+    val visibleTopics = topics.filter { selectedCategory == "all" || phraseGroup(it.title) == selectedCategory }
     LaunchedEffect(Unit) { topics = PhrasebookRepository.load(context) }
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("phrasebook"), tr("phrasebook_subtitle"), top = 38)
+        if (topics.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            phraseCategories.forEach { category ->
+                FilterChip(selected = selectedCategory == category, onClick = { selectedCategory = category },
+                    label = { Text(tr("phrase_$category"), maxLines = 1) })
+            }
+        }
         if (topics.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Blue)
@@ -340,8 +414,8 @@ private fun PhrasebookScreen() {
         } else {
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                items(topics.size) { index ->
-                    val topic = topics[index]
+                items(visibleTopics.size) { index ->
+                    val topic = visibleTopics[index]
                     Card(colors = CardDefaults.cardColors(containerColor = Color.White),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth().clickable { expanded = if (expanded == index) -1 else index }) {
