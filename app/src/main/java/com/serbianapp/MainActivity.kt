@@ -183,7 +183,7 @@ private fun DictionaryScreen() {
         query.isBlank() || latin.contains(query, true) || cyr.contains(query, true) || ru.contains(query, true)
     }
     Column(Modifier.fillMaxSize()) {
-        PageHeader(tr("dictionary"), "${words.size} ${tr("words")} · два направления обучения", top = 38)
+        PageHeader(tr("dictionary"), "${words.size} ${tr("words")} · ${tr("two_directions")}", top = 38)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
