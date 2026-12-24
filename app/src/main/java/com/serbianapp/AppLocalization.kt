@@ -34,7 +34,7 @@ private val translations = mapOf(
     "progress" to listOf("Твой прогресс обучения", "Твој напредак у учењу", "Your learning progress", "Dein Lernfortschritt", "你的学习进度", "Votre progression"),
     "words" to listOf("слов", "речи", "words", "Wörter", "个词", "mots"),
     "phrases" to listOf("фраз", "фраза", "phrases", "Redewendungen", "个短语", "phrases"),
-    "no_results" to listOf("Ничего не найдено", "Ништа није пронађено", "No results found", "Keine Ergebnisse gefunden", "未找到结果", "Aucun résultat")
+    "no_results" to listOf("Ничего не найдено", "Ништа није пронађено", "No results found", "Keine Ergebnisse gefunden", "未找到结果", "Aucun résultat"),
     "home_subtitle" to listOf("Короткие уроки и практика слов", "Кратке лекције и вежбање речи", "Short lessons and word practice", "Kurze Lektionen und Wortübungen", "短课与单词练习", "Courtes leçons et pratique des mots"),
     "alphabet_subtitle" to listOf("Сербская кириллица и латиница", "Српска ћирилица и латиница", "Serbian Cyrillic and Latin", "Serbische Kyrillisch und Lateinschrift", "塞尔维亚西里尔字母和拉丁字母", "Cyrillique et latin serbes"),
     "lessons_subtitle" to listOf("Слова, упражнения и короткие задания", "Речи, вежбе и кратки задаци", "Words, exercises and short tasks", "Wörter, Übungen und kurze Aufgaben", "单词、练习和简短任务", "Mots, exercices et petites tâches"),
