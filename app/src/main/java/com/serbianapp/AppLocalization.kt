@@ -20,6 +20,7 @@ private val translations = mapOf(
     "phrasebook" to listOf("Разговорник", "Разговорник", "Phrasebook", "Sprachführer", "短语手册", "Guide de conversation"),
     "profile" to listOf("Профиль", "Профил", "Profile", "Profil", "个人资料", "Profil"),
     "learn_serbian" to listOf("Учите сербский каждый день", "Учите српски сваког дана", "Learn Serbian every day", "Lerne jeden Tag Serbisch", "每天学习塞尔维亚语", "Apprenez le serbe chaque jour"),
+    "daily_word" to listOf("Слово дня", "Реч дана", "Word of the day", "Wort des Tages", "每日单词", "Mot du jour"),
     "continue" to listOf("Продолжить обучение", "Настави учење", "Continue learning", "Weiterlernen", "继续学习", "Continuer l’apprentissage"),
     "course" to listOf("Курс", "Курс", "Course", "Kurs", "课程", "Cours"),
     "study_script" to listOf("На какой письменности учимся?", "Којим писмом учимо?", "Choose your Serbian script", "Serbische Schrift auswählen", "选择塞尔维亚语文字", "Choisissez l’écriture serbe"),
