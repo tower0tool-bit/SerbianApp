@@ -122,7 +122,7 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
                         val unlocked = i <= LearningProgressStore.unlockedLevel(context)
                         Card(
                             modifier = Modifier.fillMaxWidth().clickable(enabled = unlocked) { level = i },
-                            colors = CardDefaults.cardColors(containerColor = if (level == i) Color(0xFF294B42) else Color.White),
+                            colors = CardDefaults.cardColors(containerColor = if (level == i) Color(0xFF294B42) else Color(0xFF1B2A24)),
                             shape = RoundedCornerShape(16.dp)
                         ) {
                             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
