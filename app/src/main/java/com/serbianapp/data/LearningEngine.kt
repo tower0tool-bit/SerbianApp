@@ -81,7 +81,13 @@ data class TestQuestion(
 )
 
 object LearningTestFactory {
-    fun create(words: List<LearningWord>, section: Int, level: Int, learningRussian: Boolean = false): List<TestQuestion> {
+    fun create(
+        words: List<LearningWord>,
+        section: Int,
+        level: Int,
+        learningRussian: Boolean = false,
+        preferCyrillic: Boolean = false
+    ): List<TestQuestion> {
         if (words.size < 4) return emptyList()
         val start = ((section - 1).coerceAtLeast(0) * 100).coerceAtMost((words.size - 1).coerceAtLeast(0))
         val pool = words.drop(start).take(100).ifEmpty { words.take(100) }
@@ -105,14 +111,15 @@ object LearningTestFactory {
             } else if (writing) {
                 TestQuestion(
                     prompt = "Напишите на сербском: ${word.russian.substringBefore(';').trim()}",
-                    answer = word.latin,
+                    answer = if (preferCyrillic) word.cyrillic else word.latin,
                     accepted = word.acceptedSerbian(),
                     options = emptyList(),
                     writing = true
                 )
             } else if (learningRussian) {
-                val correct = word.latin
-                val distractors = pool.filter { it.id != word.id }.map { it.latin }
+                val correct = if (preferCyrillic) word.cyrillic else word.latin
+                val distractors = pool.filter { it.id != word.id }
+                    .map { if (preferCyrillic) it.cyrillic else it.latin }
                     .filter { it.isNotBlank() && !it.equals(correct, true) }.distinct().shuffled().take(3)
                 TestQuestion(
                     prompt = word.russian.substringBefore(';').trim(),
@@ -128,7 +135,7 @@ object LearningTestFactory {
                     .filter { it.isNotBlank() && !it.equals(correct, true) }
                     .distinct().shuffled().take(3)
                 TestQuestion(
-                    prompt = "${word.latin} · ${word.cyrillic}",
+                    prompt = if (preferCyrillic) word.cyrillic else word.latin,
                     answer = correct,
                     accepted = setOf(correct),
                     options = (distractors + correct).distinct().shuffled().take(4),
@@ -139,10 +146,28 @@ object LearningTestFactory {
         if (level >= 1 && result.size > 3) {
             result[3] = TestQuestion(
                 prompt = "Напишите на сербском: Мой папа",
-                answer = "Moj tata",
+                answer = if (preferCyrillic) "Мој тата" else "Moj tata",
                 accepted = setOf("Moj tata", "Мој тата"),
                 options = emptyList(),
                 writing = true
+            )
+        }
+
+        // В каждом тесте есть отдельное задание на распознавание сербских букв.
+        if (result.isNotEmpty()) {
+            val letter = SerbianAlphabet.letters.random()
+            val correct = if (preferCyrillic) letter.cyrillic else letter.latin
+            val options = SerbianAlphabet.letters
+                .filter { it != letter }
+                .shuffled()
+                .take(3)
+                .map { if (preferCyrillic) it.cyrillic else it.latin } + correct
+            result[0] = TestQuestion(
+                prompt = "Выберите букву для звука «${letter.pronunciationRu}»",
+                answer = correct,
+                accepted = setOf(letter.latin, letter.cyrillic),
+                options = options.shuffled(),
+                writing = false
             )
         }
         return result
