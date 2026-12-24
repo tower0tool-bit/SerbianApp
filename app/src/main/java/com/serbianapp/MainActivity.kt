@@ -137,35 +137,110 @@ private fun HomeCard(title: String, subtitle: String, action: () -> Unit) {
 @Composable
 private fun DictionaryScreen() {
     var query by remember { mutableStateOf("") }
+    var learningRussian by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val words = remember { DictionaryRepository.load(context).map { Triple(it.latin, it.cyrillic, it.russian) } }
     val filtered = words.filter { (latin, cyr, ru) ->
         query.isBlank() || latin.contains(query, true) || cyr.contains(query, true) || ru.contains(query, true)
     }
     Column(Modifier.fillMaxSize()) {
-        PageHeader("Словарь", "${words.size} слов · латиница и кириллица", top = 38)
-        Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        PageHeader("Словарь", "${words.size} слов · два направления обучения", top = 38)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = !learningRussian,
+                onClick = { learningRussian = false },
+                label = { Text("🇷🇸 Учу сербский") }
+            )
+            FilterChip(
+                selected = learningRussian,
+                onClick = { learningRussian = true },
+                label = { Text("🇷🇺 Учу русский") }
+            )
+        }
+        Row(
+            Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth()
+                .background(Color.White, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Icon(Icons.Default.Search, contentDescription = null, tint = Muted)
-            BasicTextField(value = query, onValueChange = { query = it }, modifier = Modifier.weight(1f),
-                singleLine = true, textStyle = LocalTextStyle.current.copy(color = Ink, fontSize = 16.sp),
-                decorationBox = { inner -> if (query.isEmpty()) Text("Поиск слова или перевода", color = Muted); inner() })
+            BasicTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                textStyle = LocalTextStyle.current.copy(color = Ink, fontSize = 16.sp),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) Text("Поиск слова или перевода", color = Muted, fontSize = 16.sp)
+                    inner()
+                }
+            )
             if (query.isNotEmpty()) Text("Очистить", color = Blue, modifier = Modifier.clickable { query = "" })
         }
-        Text("Примеры слов", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 22.dp, top = 18.dp, bottom = 8.dp))
-        LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            if (learningRussian) "Русский → сербский" else "Сербский → русский",
+            color = Muted, fontSize = 14.sp,
+            modifier = Modifier.padding(start = 22.dp, top = 12.dp, bottom = 8.dp)
+        )
+        LazyColumn(
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
             items(filtered) { (latin, cyr, ru) ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(15.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("$latin  ·  $cyr", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                            Text(ru, color = Muted, fontSize = 14.sp)
+                val pronunciation = serbianPronunciation(latin)
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            if (learningRussian) {
+                                Text("🇷🇺  ${ru.substringBefore(';').trim()}", color = Ink,
+                                    fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                                Text("🇷🇸  $latin  ·  $cyr", color = Ink, fontSize = 16.sp)
+                            } else {
+                                Text("🇷🇸  $latin  ·  $cyr", color = Ink,
+                                    fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                                Text("🇷🇺  ${ru.substringBefore(';').trim()}", color = Ink, fontSize = 16.sp)
+                            }
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("ЧИТАЕТСЯ", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("[$pronunciation]", color = Blue, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
             }
-            if (filtered.isEmpty()) item { Text("Ничего не найдено", color = Muted, modifier = Modifier.padding(20.dp)) }
+            if (filtered.isEmpty()) item {
+                Text("Ничего не найдено", color = Muted, modifier = Modifier.padding(20.dp))
+            }
         }
+    }
+}
+
+private fun serbianPronunciation(value: String): String {
+    val rules = listOf(
+        "dž" to "дж", "lj" to "ль", "nj" to "нь",
+        "č" to "ч", "ć" to "чь", "š" to "ш", "ž" to "ж",
+        "đ" to "дж", "c" to "ц", "j" to "й", "h" to "х"
+    )
+    var result = value.lowercase()
+    rules.forEach { (from, to) -> result = result.replace(from, to) }
+    val basic = mapOf(
+        'a' to 'а', 'b' to 'б', 'v' to 'в', 'g' to 'г', 'd' to 'д',
+        'e' to 'э', 'z' to 'з', 'i' to 'и', 'k' to 'к', 'l' to 'л',
+        'm' to 'м', 'n' to 'н', 'o' to 'о', 'p' to 'п', 'r' to 'р',
+        's' to 'с', 't' to 'т', 'u' to 'у', 'f' to 'ф'
+    )
+    return buildString {
+        result.forEach { append(basic[it] ?: it) }
     }
 }
 
