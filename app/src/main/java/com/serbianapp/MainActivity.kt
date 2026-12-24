@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import com.serbianapp.data.PhrasebookRepository
 import com.serbianapp.data.SerbianAlphabet
 
 private val Blue = Color(0xFF1877F2)
@@ -168,27 +170,43 @@ private fun DictionaryScreen() {
 }
 
 @Composable
+@Composable
 private fun PhrasebookScreen() {
-    val topics = listOf("Знакомство", "Семья", "Дом и квартира", "Город и транспорт", "Покупки", "Досуг",
-        "Еда и напитки", "Путешествие", "Услуги", "Здоровье", "Деньги", "Офис", "О Сербии")
-    var expanded by remember { mutableStateOf(-1) }
+    val context = LocalContext.current
+    var topics by remember { mutableStateOf(emptyList<com.serbianapp.data.PhraseTopic>()) }
+    var expanded by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(Unit) { topics = PhrasebookRepository.load(context) }
     Column(Modifier.fillMaxSize()) {
-        PageHeader("Разговорник", "Полезные фразы по темам", top = 38)
-        LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            items(topics.size) { index ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth().clickable { expanded = if (expanded == index) -1 else index }) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(topics[index], color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                            Text(if (expanded == index) "−" else "+", color = Blue, fontSize = 22.sp)
-                        }
-                        if (expanded == index) {
-                            Divider(color = Page)
-                            Text("Dobar dan.  ·  Добар дан.", color = Ink, fontWeight = FontWeight.Medium)
-                            Text("Добрый день.", color = Muted, fontSize = 14.sp)
-                            Text("Hvala.  ·  Хвала.", color = Ink, fontWeight = FontWeight.Medium)
-                            Text("Спасибо.", color = Muted, fontSize = 14.sp)
+        PageHeader("Разговорник", "13 тем · диалоги и перевод", top = 38)
+        if (topics.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Blue)
+            }
+        } else {
+            LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                items(topics.size) { index ->
+                    val topic = topics[index]
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth().clickable { expanded = if (expanded == index) -1 else index }) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(topic.title, color = Ink, fontWeight = FontWeight.SemiBold,
+                                    fontSize = 16.sp, modifier = Modifier.weight(1f))
+                                Text("${topic.entries.size} фраз", color = Muted, fontSize = 12.sp)
+                                Spacer(Modifier.width(8.dp))
+                                Text(if (expanded == index) "−" else "+", color = Blue, fontSize = 22.sp)
+                            }
+                            if (expanded == index) {
+                                topic.entries.forEach { phrase ->
+                                    HorizontalDivider(color = Page)
+                                    Text(phrase.serbian, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                                    Text(phrase.latin, color = Blue, fontSize = 14.sp)
+                                    Text(phrase.russian, color = Muted, fontSize = 14.sp)
+                                }
+                                if (topic.entries.isEmpty()) Text("В этой теме пока нет распознанных диалогов.", color = Muted)
+                            }
                         }
                     }
                 }
