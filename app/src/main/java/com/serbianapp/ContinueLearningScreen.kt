@@ -32,7 +32,7 @@ private val TestGreen = Color(0xFF20A464)
 private val TestRed = Color(0xFFE34B4B)
 
 @Composable
-fun ContinueLearningScreen(onBack: () -> Unit) {
+fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
     val context = LocalContext.current
     val words = remember { DictionaryRepository.load(context) }
     var level by remember { mutableIntStateOf(LearningProgressStore.unlockedLevel(context)) }
@@ -54,7 +54,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     val warnings = (0..4).map { tr("level_warning_$it") }
 
     fun startTest() {
-        questions = LearningTestFactory.create(words, section, level, learningRussian)
+        questions = LearningTestFactory.create(words, section, level, learningRussian, cyrillicMode)
         index = 0; score = 0; wrong = mutableListOf(); selected = null; chosenWrong = null; typed = ""; finished = false
         started = questions.isNotEmpty()
     }
@@ -119,9 +119,9 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                     color = Color(0xFF65676B), fontSize = 13.sp)
                 Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     levels.forEachIndexed { i, title ->
-                        val unlocked = true
+                        val unlocked = i <= LearningProgressStore.unlockedLevel(context)
                         Card(
-                            modifier = Modifier.fillMaxWidth().clickable { level = i },
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = unlocked) { level = i },
                             colors = CardDefaults.cardColors(containerColor = if (level == i) Color(0xFFE7F3FF) else Color.White),
                             shape = RoundedCornerShape(16.dp)
                         ) {
@@ -183,8 +183,8 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                             decorationBox = { inner -> if (typed.isEmpty()) Text(tr("type_serbian"), color = Color(0xFF9A9A9A)); inner() })
                     }
                     Button(onClick = {
-                        val normalized = typed.trim().lowercase()
-                        val accepted = q.accepted.map { it.trim().lowercase() }
+                        val normalized = normalizeSerbianAnswer(typed)
+                        val accepted = q.accepted.map(::normalizeSerbianAnswer)
                         submit(normalized in accepted)
                     }, enabled = typed.isNotBlank() && selected == null, modifier = Modifier.fillMaxWidth()) {
                         Text(tr("check"))
@@ -224,3 +224,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     }
 }
 
+
+
+private fun normalizeSerbianAnswer(value: String): String =
+    value.trim().lowercase().replace(Regex("\\s+"), " ")
