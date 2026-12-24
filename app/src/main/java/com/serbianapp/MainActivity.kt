@@ -206,27 +206,31 @@ private fun HomeCard(title: String, subtitle: String, action: () -> Unit) {
 private fun DictionaryScreen() {
     var query by remember { mutableStateOf("") }
     var learningRussian by remember { mutableStateOf(false) }
+    var showingReview by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val words = remember { DictionaryRepository.load(context).map { Triple(it.latin, it.cyrillic, it.russian) } }
+    val reviewWords = remember { LearningProgressStore.reviewedWords(context).mapNotNull { entry ->
+        val parts = entry.split("|||", limit = 2)
+        if (parts.size == 2) parts[0] to parts[1] else null
+    } }
     val filtered = words.filter { (latin, cyr, ru) ->
         query.isBlank() || latin.contains(query, true) || cyr.contains(query, true) || ru.contains(query, true)
     }
+    val filteredReview = reviewWords.filter { (prompt, answer) ->
+        query.isBlank() || prompt.contains(query, true) || answer.contains(query, true)
+    }
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("dictionary"), "${words.size} ${tr("words")} · ${tr("two_directions")}", top = 38)
-        Row(
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = !showingReview, onClick = { showingReview = false }, label = { Text(tr("all_words")) })
+            FilterChip(selected = showingReview, onClick = { showingReview = true }, label = { Text("${tr("review")} (${reviewWords.size})") })
+        }
+        if (!showingReview) Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(
-                selected = !learningRussian,
-                onClick = { learningRussian = false },
-                label = { Text(tr("learn_serbian_mode")) }
-            )
-            FilterChip(
-                selected = learningRussian,
-                onClick = { learningRussian = true },
-                label = { Text(tr("learn_russian_mode")) }
-            )
+            FilterChip(selected = !learningRussian, onClick = { learningRussian = false }, label = { Text(tr("learn_serbian_mode")) })
+            FilterChip(selected = learningRussian, onClick = { learningRussian = true }, label = { Text(tr("learn_russian_mode")) })
         }
         Row(
             Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth()
@@ -248,7 +252,7 @@ private fun DictionaryScreen() {
             )
             if (query.isNotEmpty()) Text(tr("clear"), color = Blue, modifier = Modifier.clickable { query = "" })
         }
-        Text(
+        if (!showingReview) Text(
             if (learningRussian) tr("russian_to_serbian") else tr("serbian_to_russian"),
             color = Muted, fontSize = 14.sp,
             modifier = Modifier.padding(start = 22.dp, top = 12.dp, bottom = 8.dp)
@@ -257,7 +261,16 @@ private fun DictionaryScreen() {
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            items(filtered) { (latin, cyr, ru) ->
+            if (showingReview) {
+                items(filteredReview) { (prompt, answer) ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(prompt, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                            Text(answer, color = Blue, fontSize = 15.sp)
+                        }
+                    }
+                }
+            } else items(filtered) { (latin, cyr, ru) ->
                 val pronunciation = serbianPronunciation(latin)
                 Card(
                     colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -286,8 +299,8 @@ private fun DictionaryScreen() {
                     }
                 }
             }
-            if (filtered.isEmpty()) item {
-                Text(tr("no_results"), color = Muted, modifier = Modifier.padding(20.dp))
+            if (if (showingReview) filteredReview.isEmpty() else filtered.isEmpty()) item {
+                Text(if (showingReview) tr("review_empty") else tr("no_results"), color = Muted, modifier = Modifier.padding(20.dp))
             }
         }
     }
