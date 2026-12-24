@@ -1,7 +1,6 @@
 package com.serbianapp
 
 import android.os.Bundle
-import android.view.Surface
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -64,9 +63,6 @@ class MainActivity : ComponentActivity() {
         val preferred = modes.maxByOrNull { it.refreshRate } ?: return
         if (preferred.refreshRate >= 90f) {
             window.attributes = window.attributes.apply { preferredDisplayModeId = preferred.modeId }
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
-                window.decorView.setFrameRate(preferred.refreshRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
-            }
         }
     }
 }
