@@ -27,9 +27,9 @@ import com.serbianapp.data.LearningProgressStore
 import com.serbianapp.data.LearningTestFactory
 import com.serbianapp.data.TestQuestion
 
-private val TestBlue = Color(0xFF1877F2)
-private val TestGreen = Color(0xFF20A464)
-private val TestRed = Color(0xFFE34B4B)
+private val TestBlue = Color(0xFF78CDBA)
+private val TestGreen = Color(0xFF65D6A5)
+private val TestRed = Color(0xFFFF8585)
 
 @Composable
 fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
@@ -74,20 +74,20 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFF0F2F5)).then(
+    Column(Modifier.fillMaxSize().background(Color(0xFF101B17)).then(
         if (!started && !finished) Modifier.verticalScroll(rememberScrollState()) else Modifier
     )) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 20.dp, end = 20.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = tr("back")) }
             Column {
-                Text(tr("continue"), color = Color(0xFF1C1E21), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text(tr("progress"), color = Color(0xFF65676B), fontSize = 13.sp)
+                Text(tr("continue"), color = Color(0xFFE7F0EA), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(tr("progress"), color = Color(0xFF9DB0A5), fontSize = 13.sp)
             }
         }
 
         if (words.isEmpty()) {
-            Card(Modifier.padding(20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(Modifier.padding(20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2A24))) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(tr("dictionary") + " · " + tr("no_results"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text(tr("dictionary_missing"))
@@ -108,7 +108,7 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
         } else if (!started) {
             if (!finished) {
                 Text(tr("study_direction"), modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                    color = Color(0xFF65676B), fontSize = 13.sp)
+                    color = Color(0xFF9DB0A5), fontSize = 13.sp)
                 Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !learningRussian, onClick = { learningRussian = false },
                         label = { Text("🇷🇸 " + tr("learn_serbian_mode").substringAfter(" ")) })
@@ -116,28 +116,28 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
                         label = { Text("🇷🇺 " + tr("learn_russian_mode").substringAfter(" ")) })
                 }
                 Text(tr("study_level"), modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                    color = Color(0xFF65676B), fontSize = 13.sp)
+                    color = Color(0xFF9DB0A5), fontSize = 13.sp)
                 Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     levels.forEachIndexed { i, title ->
                         val unlocked = i <= LearningProgressStore.unlockedLevel(context)
                         Card(
                             modifier = Modifier.fillMaxWidth().clickable(enabled = unlocked) { level = i },
-                            colors = CardDefaults.cardColors(containerColor = if (level == i) Color(0xFFE7F3FF) else Color.White),
+                            colors = CardDefaults.cardColors(containerColor = if (level == i) Color(0xFF294B42) else Color.White),
                             shape = RoundedCornerShape(16.dp)
                         ) {
                             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(title, color = if (unlocked) Color(0xFF1C1E21) else Color(0xFF9A9A9A),
+                                    Text(title, color = if (unlocked) Color(0xFFE7F0EA) else Color(0xFF8B9B92),
                                         fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                                    Text(descriptions[i], color = Color(0xFF65676B), fontSize = 13.sp)
+                                    Text(descriptions[i], color = Color(0xFF9DB0A5), fontSize = 13.sp)
                                     Text(warnings[i], color = if (i == 0) TestGreen else TestBlue, fontSize = 11.sp)
                                 }
                                 Text(if (level == i) tr("selected") else tr("available"),
-                                    color = if (unlocked) TestBlue else Color(0xFF9A9A9A), fontSize = 12.sp)
+                                    color = if (unlocked) TestBlue else Color(0xFF8B9B92), fontSize = 12.sp)
                             }
                         }
                     }
-                    Text(tr("dictionary"), color = Color(0xFF65676B), fontSize = 13.sp)
+                    Text(tr("dictionary"), color = Color(0xFF9DB0A5), fontSize = 13.sp)
                     Box {
                         OutlinedButton(onClick = { sectionExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                             Text("${tr("section")} $section / ${(words.size + 99) / 100}")
@@ -151,7 +151,7 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
                             }
                         }
                     }
-                    Text(tr("section_hint"), color = Color(0xFF65676B), fontSize = 12.sp)
+                    Text(tr("section_hint"), color = Color(0xFF9DB0A5), fontSize = 12.sp)
                     Button(onClick = { startTest() }, modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = TestBlue)) {
                         Text(tr("start_test"))
@@ -163,24 +163,24 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
             Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("${levels[level]} · ${tr("section")} $section", color = Color(0xFF65676B), fontSize = 13.sp)
+                    Text("${levels[level]} · ${tr("section")} $section", color = Color(0xFF9DB0A5), fontSize = 13.sp)
                     Text("${index + 1}/10", color = TestBlue, fontWeight = FontWeight.SemiBold)
                 }
                 LinearProgressIndicator(progress = { (index + 1) / 10f }, modifier = Modifier.fillMaxWidth(),
-                    color = TestBlue, trackColor = Color(0xFFDDE3EA))
-                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White),
+                    color = TestBlue, trackColor = Color(0xFF34483F))
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2A24)),
                     shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(if (q.writing) tr("writing") else tr("translation"), color = TestBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text(q.prompt, color = Color(0xFF1C1E21), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text(q.prompt, color = Color(0xFFE7F0EA), fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 if (q.writing) {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1B2A24)), shape = RoundedCornerShape(16.dp)) {
                         BasicTextField(value = typed, onValueChange = { if (selected == null) typed = it },
                             modifier = Modifier.fillMaxWidth().padding(18.dp), singleLine = true,
-                            textStyle = LocalTextStyle.current.copy(color = Color(0xFF1C1E21), fontSize = 18.sp),
-                            decorationBox = { inner -> if (typed.isEmpty()) Text(tr("type_serbian"), color = Color(0xFF9A9A9A)); inner() })
+                            textStyle = LocalTextStyle.current.copy(color = Color(0xFFE7F0EA), fontSize = 18.sp),
+                            decorationBox = { inner -> if (typed.isEmpty()) Text(tr("type_serbian"), color = Color(0xFF8B9B92)); inner() })
                     }
                     Button(onClick = {
                         val normalized = normalizeSerbianAnswer(typed)
@@ -192,9 +192,9 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
                 } else {
                     q.options.forEach { option ->
                         val targetColor = when {
-                            selected != null && option == q.answer -> Color(0xFFE4F6EC)
-                            selected == "wrong" && option == chosenWrong -> Color(0xFFFFE8E8)
-                            else -> Color.White
+                            selected != null && option == q.answer -> Color(0xFF1F4337)
+                            selected == "wrong" && option == chosenWrong -> Color(0xFF4B2C2C)
+                            else -> Color(0xFF1B2A24)
                         }
                         val animatedColor by animateColorAsState(targetColor, label = "answer-color")
                         val scale by animateFloatAsState(if (selected == "wrong" && option == chosenWrong) .82f else 1f, label = "answer-scale")
@@ -207,7 +207,7 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
                             shape = RoundedCornerShape(15.dp)
                         ) {
                             Text(option, modifier = Modifier.fillMaxWidth().padding(17.dp),
-                                color = Color(0xFF1C1E21), fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                                color = Color(0xFFE7F0EA), fontSize = 16.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
