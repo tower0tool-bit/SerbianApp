@@ -2,6 +2,7 @@ package com.serbianapp
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
@@ -52,7 +54,34 @@ private fun SerbianApp() {
     var subPage by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     var language by remember { mutableStateOf(runCatching { UiLanguage.valueOf(context.getSharedPreferences("serbian_app", 0).getString("language", "RUSSIAN") ?: "RUSSIAN") }.getOrDefault(UiLanguage.RUSSIAN)) }
-    MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Page, surface = Color.White, onSurface = Ink)) {
+    BackHandler {
+        when {
+            subPage != null -> subPage = null
+            tab != 0 -> tab = 0
+            else -> Unit
+        }
+    }
+    val baseTypography = Typography()
+    MaterialTheme(
+        colorScheme = lightColorScheme(primary = Blue, background = Page, surface = Color.White, onSurface = Ink),
+        typography = Typography(
+            displayLarge = baseTypography.displayLarge.copy(fontFamily = FontFamily.SansSerif),
+            displayMedium = baseTypography.displayMedium.copy(fontFamily = FontFamily.SansSerif),
+            displaySmall = baseTypography.displaySmall.copy(fontFamily = FontFamily.SansSerif),
+            headlineLarge = baseTypography.headlineLarge.copy(fontFamily = FontFamily.SansSerif),
+            headlineMedium = baseTypography.headlineMedium.copy(fontFamily = FontFamily.SansSerif),
+            headlineSmall = baseTypography.headlineSmall.copy(fontFamily = FontFamily.SansSerif),
+            titleLarge = baseTypography.titleLarge.copy(fontFamily = FontFamily.SansSerif),
+            titleMedium = baseTypography.titleMedium.copy(fontFamily = FontFamily.SansSerif),
+            titleSmall = baseTypography.titleSmall.copy(fontFamily = FontFamily.SansSerif),
+            bodyLarge = baseTypography.bodyLarge.copy(fontFamily = FontFamily.SansSerif),
+            bodyMedium = baseTypography.bodyMedium.copy(fontFamily = FontFamily.SansSerif),
+            bodySmall = baseTypography.bodySmall.copy(fontFamily = FontFamily.SansSerif),
+            labelLarge = baseTypography.labelLarge.copy(fontFamily = FontFamily.SansSerif),
+            labelMedium = baseTypography.labelMedium.copy(fontFamily = FontFamily.SansSerif),
+            labelSmall = baseTypography.labelSmall.copy(fontFamily = FontFamily.SansSerif)
+        )
+    ) {
       CompositionLocalProvider(LocalUiLanguage provides language) {
         Scaffold(
             containerColor = Page,
