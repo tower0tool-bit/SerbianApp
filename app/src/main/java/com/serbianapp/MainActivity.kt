@@ -360,7 +360,7 @@ private fun DictionaryScreen(cyrillicMode: Boolean) {
         query.isBlank() || prompt.contains(query, true) || answer.contains(query, true)
     }
     Column(Modifier.fillMaxSize()) {
-        PageHeader(tr("dictionary"), "${words.size} ${tr("words")} · ${tr("two_directions")}", top = 18)
+        PageHeader(tr("dictionary"), tr("two_directions"), top = 18)
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = !showingReview, onClick = { showingReview = false }, label = { Text(tr("all_words")) })
             FilterChip(selected = showingReview, onClick = { showingReview = true }, label = { Text("${tr("review")} (${reviewWords.size})") })
