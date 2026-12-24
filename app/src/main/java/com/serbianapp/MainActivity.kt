@@ -4,6 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -47,12 +50,16 @@ class MainActivity : ComponentActivity() {
 private fun SerbianApp() {
     var tab by remember { mutableIntStateOf(0) }
     var subPage by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    var language by remember { mutableStateOf(runCatching { UiLanguage.valueOf(context.getSharedPreferences("serbian_app", 0).getString("language", "RUSSIAN") ?: "RUSSIAN") }.getOrDefault(UiLanguage.RUSSIAN)) }
     MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Page, surface = Color.White, onSurface = Ink)) {
+      CompositionLocalProvider(LocalUiLanguage provides language) {
         Scaffold(
             containerColor = Page,
             bottomBar = {
-                NavigationBar(containerColor = Color.White) {
-                    val labels = listOf("Главная", "Словарь", "Разговорник", "Профиль")
+                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).shadow(12.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(Color.White.copy(alpha = .82f)).border(1.dp, Color.White.copy(alpha = .9f), RoundedCornerShape(28.dp))) {
+                  NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
+                    val labels = listOf(tr("home"), tr("dictionary"), tr("phrasebook"), tr("profile"))
                     val icons = listOf(Icons.Default.Home, Icons.Default.Book, Icons.Default.Chat, Icons.Default.Person)
                     labels.forEachIndexed { i, label ->
                         NavigationBarItem(
@@ -64,6 +71,7 @@ private fun SerbianApp() {
                                 indicatorColor = Color(0xFFE7F3FF), unselectedIconColor = Muted, unselectedTextColor = Muted)
                         )
                     }
+                  }
                 }
             }
         ) { padding ->
@@ -81,10 +89,14 @@ private fun SerbianApp() {
                     )
                     tab == 1 -> DictionaryScreen()
                     tab == 2 -> PhrasebookScreen()
-                    else -> ProfileScreen()
+                    else -> ProfileScreen(language) { selected ->
+                        language = selected
+                        context.getSharedPreferences("serbian_app", 0).edit().putString("language", selected.name).apply()
+                    }
                 }
             }
         }
+      }
     }
 }
 
@@ -103,23 +115,23 @@ private fun HomeScreen(onStart: () -> Unit, onAlphabet: () -> Unit, onLessons: (
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Text("Serbian", color = Blue, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-            Text("Учите сербский каждый день", color = Muted, fontSize = 15.sp)
+            Text(tr("learn_serbian"), color = Muted, fontSize = 15.sp)
         }
         item {
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Blue),
                 modifier = Modifier.fillMaxWidth().clickable { onStart() }) {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                    Text("Продолжить обучение", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("continue"), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     Text("Короткие уроки и практика слов", color = Color.White.copy(alpha = .92f), fontSize = 15.sp)
                     Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Blue)) {
-                        Text("Начать")
+                        Text(tr("start"))
                     }
                 }
             }
         }
-        item { HomeCard("Алфавит", "Сербская кириллица и латиница", onAlphabet) }
-        item { HomeCard("Уроки", "Слова, упражнения и короткие задания", onLessons) }
-        item { HomeCard("Повторение", "Карточки и работа над ошибками", onReview) }
+        item { HomeCard(tr("alphabet"), "Сербская кириллица и латиница", onAlphabet) }
+        item { HomeCard(tr("lessons"), "Слова, упражнения и короткие задания", onLessons) }
+        item { HomeCard(tr("review"), "Карточки и работа над ошибками", onReview) }
     }
 }
 
@@ -144,7 +156,7 @@ private fun DictionaryScreen() {
         query.isBlank() || latin.contains(query, true) || cyr.contains(query, true) || ru.contains(query, true)
     }
     Column(Modifier.fillMaxSize()) {
-        PageHeader("Словарь", "${words.size} слов · два направления обучения", top = 38)
+        PageHeader(tr("dictionary"), "${words.size} ${tr("words")} · два направления обучения", top = 38)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -152,12 +164,12 @@ private fun DictionaryScreen() {
             FilterChip(
                 selected = !learningRussian,
                 onClick = { learningRussian = false },
-                label = { Text("🇷🇸 Учу сербский") }
+                label = { Text(tr("learn_serbian_mode")) }
             )
             FilterChip(
                 selected = learningRussian,
                 onClick = { learningRussian = true },
-                label = { Text("🇷🇺 Учу русский") }
+                label = { Text(tr("learn_russian_mode")) }
             )
         }
         Row(
@@ -174,14 +186,14 @@ private fun DictionaryScreen() {
                 singleLine = true,
                 textStyle = LocalTextStyle.current.copy(color = Ink, fontSize = 16.sp),
                 decorationBox = { inner ->
-                    if (query.isEmpty()) Text("Поиск слова или перевода", color = Muted, fontSize = 16.sp)
+                    if (query.isEmpty()) Text(tr("search"), color = Muted, fontSize = 16.sp)
                     inner()
                 }
             )
             if (query.isNotEmpty()) Text("Очистить", color = Blue, modifier = Modifier.clickable { query = "" })
         }
         Text(
-            if (learningRussian) "Русский → сербский" else "Сербский → русский",
+            if (learningRussian) tr("russian_to_serbian") else tr("serbian_to_russian"),
             color = Muted, fontSize = 14.sp,
             modifier = Modifier.padding(start = 22.dp, top = 12.dp, bottom = 8.dp)
         )
@@ -219,7 +231,7 @@ private fun DictionaryScreen() {
                 }
             }
             if (filtered.isEmpty()) item {
-                Text("Ничего не найдено", color = Muted, modifier = Modifier.padding(20.dp))
+                Text(tr("no_results"), color = Muted, modifier = Modifier.padding(20.dp))
             }
         }
     }
@@ -251,7 +263,7 @@ private fun PhrasebookScreen() {
     var expanded by remember { mutableIntStateOf(-1) }
     LaunchedEffect(Unit) { topics = PhrasebookRepository.load(context) }
     Column(Modifier.fillMaxSize()) {
-        PageHeader("Разговорник", "13 тем · диалоги и перевод", top = 38)
+        PageHeader(tr("phrasebook"), "13 тем · диалоги и перевод", top = 38)
         if (topics.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Blue)
@@ -290,10 +302,24 @@ private fun PhrasebookScreen() {
 }
 
 @Composable
-private fun ProfileScreen() {
+private fun ProfileScreen(selectedLanguage: UiLanguage, onLanguageChange: (UiLanguage) -> Unit) {
+    var languageMenu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        PageHeader("Профиль", "Твой прогресс обучения", top = 46)
+        PageHeader(tr("profile"), tr("progress"), top = 46)
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(tr("language"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Box {
+                        OutlinedButton(onClick = { languageMenu = true }) { Text("${selectedLanguage.flag}  ${selectedLanguage.nativeName}") }
+                        DropdownMenu(expanded = languageMenu, onDismissRequest = { languageMenu = false }) {
+                            UiLanguage.values().forEach { option ->
+                                DropdownMenuItem(text = { Text("${option.flag}  ${option.nativeName}") }, onClick = { onLanguageChange(option); languageMenu = false })
+                            }
+                        }
+                    }
+                }
+            }
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("Мой прогресс", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
