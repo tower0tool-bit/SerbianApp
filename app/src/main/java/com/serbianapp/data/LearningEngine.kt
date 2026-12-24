@@ -86,7 +86,13 @@ object LearningTestFactory {
         val pool = words.drop(start).take(100).ifEmpty { words.take(100) }
         val selected = pool.shuffled().take(10)
         return selected.mapIndexed { index, word ->
-            val writing = level >= 2 && (level >= 3 || index % 3 == 2)
+            val writing = when (level) {
+                0 -> false
+                1 -> index % 4 == 3
+                2 -> index % 2 == 1
+                3 -> true
+                else -> index % 3 != 0
+            }
             if (writing) {
                 TestQuestion(
                     prompt = "Напишите на сербском: ${word.russian.substringBefore(';').trim()}",
@@ -119,7 +125,7 @@ object LearningProgressStore {
     fun unlockedLevel(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("unlocked_level", 0)
 
-    fun saveResult(context: Context, level: Int, score: Int) {
+    fun saveResult(context: Context, level: Int, score: Int, wrongQuestions: List<String>) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val current = prefs.getInt("unlocked_level", 0)
         val passed = score >= 8
@@ -129,9 +135,13 @@ object LearningProgressStore {
             .putInt("total_tests", prefs.getInt("total_tests", 0) + 1)
             .putInt("total_correct", prefs.getInt("total_correct", 0) + score)
             .putInt("total_wrong", prefs.getInt("total_wrong", 0) + (10 - score))
-            .putInt("unlocked_level", if (passed) maxOf(current, (level + 1).coerceAtMost(4)) else current)
+             .putInt("unlocked_level", if (passed) maxOf(current, (level + 1).coerceAtMost(4)) else current)
+            .putStringSet("wrong_questions", wrongQuestions.toSet())
             .apply()
     }
+
+    fun wrongQuestions(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet("wrong_questions", emptySet()) ?: emptySet()
 
     fun lastScore(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("last_score", 0)
