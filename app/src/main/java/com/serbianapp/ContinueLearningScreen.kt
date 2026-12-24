@@ -48,9 +48,9 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     val levels = listOf("Начинающий", "Базовый", "Средний", "Продвинутый", "Профи")
     val descriptions = listOf(
         "10 вопросов · 4 варианта ответа",
-        "Квиз и короткий перевод",
+        "Квиз и первые задания на написание",
         "Квиз и написание слов",
-        "Перевод фраз и пропуски",
+        "Написание и перевод",
         "Смешанная проверка знаний"
     )
 
@@ -68,7 +68,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
 
     fun next() {
         if (index >= questions.lastIndex) {
-            LearningProgressStore.saveResult(context, level, score)
+            LearningProgressStore.saveResult(context, level, score, wrong.map { it.prompt })
             finished = true
         } else {
             index++; selected = null; chosenWrong = null; typed = ""
