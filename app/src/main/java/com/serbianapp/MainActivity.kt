@@ -42,6 +42,8 @@ import com.serbianapp.data.LearningProgressStore
 
 private val Blue = Color(0xFF78CDBA)
 private val Page = Color(0xFF101B17)
+private val Surface = Color(0xFF1B2A24)
+private val SurfaceRaised = Color(0xFF24372F)
 private val Ink = Color(0xFFE7F0EA)
 private val Muted = Color(0xFF9DB0A5)
 
@@ -301,7 +303,7 @@ private fun HomeMetricCard(value: String, label: String, modifier: Modifier = Mo
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = Surface)
     ) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(value, color = Blue, fontSize = 23.sp, fontWeight = FontWeight.Bold)
@@ -315,7 +317,7 @@ private fun DailyWordCard(latin: String, cyrillic: String, russian: String, cyri
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = Surface)
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Text(tr("daily_word"), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -328,7 +330,7 @@ private fun DailyWordCard(latin: String, cyrillic: String, russian: String, cyri
 @Composable
 private fun HomeCard(title: String, subtitle: String, action: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().clickable { action() }, shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        colors = CardDefaults.cardColors(containerColor = Surface)) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
             Text(subtitle, color = Muted, fontSize = 14.sp)
@@ -409,7 +411,7 @@ private fun DictionaryScreen(cyrillicMode: Boolean) {
         ) {
             if (showingReview) {
                 items(filteredReview) { (prompt, answer) ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Surface), shape = RoundedCornerShape(16.dp)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(prompt, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                             Text(answer, color = Blue, fontSize = 15.sp)
@@ -419,7 +421,7 @@ private fun DictionaryScreen(cyrillicMode: Boolean) {
             } else items(filtered) { (latin, cyr, ru) ->
                 val pronunciation = serbianPronunciation(latin)
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = Surface),
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Row(
@@ -530,7 +532,7 @@ private fun PhrasebookScreen() {
                 verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 items(visibleTopics.size) { index ->
                     val topic = visibleTopics[index]
-                    Card(colors = CardDefaults.cardColors(containerColor = Color.White),
+                    Card(colors = CardDefaults.cardColors(containerColor = Surface),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth().clickable { expanded = if (expanded == index) -1 else index }) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -575,7 +577,7 @@ private fun ProfileScreen(selectedLanguage: UiLanguage, onLanguageChange: (UiLan
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { PageHeader(tr("profile"), tr("progress"), top = 46) }
         item {
-            Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+            Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Surface), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(tr("language"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Box {
@@ -590,7 +592,7 @@ private fun ProfileScreen(selectedLanguage: UiLanguage, onLanguageChange: (UiLan
             }
         }
         item {
-            Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+            Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Surface), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(tr("my_progress"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text(if (totalTests == 0) tr("progress_empty") else tr("stats_keep_going"), color = Muted)
@@ -610,7 +612,7 @@ private fun ProfileScreen(selectedLanguage: UiLanguage, onLanguageChange: (UiLan
             StatCard(streak.toString(), tr("days_streak"), Modifier.weight(1f))
         } }
         item {
-            Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+            Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Surface), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(tr("learning_details"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     Text("${tr("current_level")}: ${listOf(tr("beginner"), tr("basic"), tr("intermediate"), tr("advanced"), tr("pro"))[level.coerceIn(0, 4)]}", color = Muted)
@@ -624,7 +626,7 @@ private fun ProfileScreen(selectedLanguage: UiLanguage, onLanguageChange: (UiLan
 
 @Composable
 private fun StatCard(value: String, label: String, modifier: Modifier = Modifier) {
-    Card(modifier, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = Surface), shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(value, color = Blue, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Text(label, color = Muted, fontSize = 13.sp)
@@ -644,7 +646,7 @@ private fun AlphabetScreen(onBack: () -> Unit) {
         }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(SerbianAlphabet.letters) { letter ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Surface), shape = RoundedCornerShape(14.dp)) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(letter.latin, color = Blue, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(54.dp))
                         Text(letter.cyrillic, color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(54.dp))
@@ -663,7 +665,7 @@ private fun AlphabetScreen(onBack: () -> Unit) {
 private fun LessonScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("lessons"), tr("lessons_start"), top = 38)
-        Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clickable { }, colors = CardDefaults.cardColors(containerColor = Color.White),
+        Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clickable { }, colors = CardDefaults.cardColors(containerColor = Surface),
             shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(tr("first_words"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -697,7 +699,7 @@ private fun ReviewScreen(onBack: () -> Unit) {
         if (visibleItems.isEmpty()) {
             Card(
                 Modifier.padding(20.dp).fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = Surface),
                 shape = RoundedCornerShape(18.dp)
             ) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -714,7 +716,7 @@ private fun ReviewScreen(onBack: () -> Unit) {
                 items(visibleItems) { (prompt, answer) ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = Surface),
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
