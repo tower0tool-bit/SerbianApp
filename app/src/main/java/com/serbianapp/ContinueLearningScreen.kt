@@ -34,6 +34,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val words = remember { DictionaryRepository.load(context) }
     var level by remember { mutableIntStateOf(LearningProgressStore.unlockedLevel(context)) }
+    var learningRussian by remember { mutableStateOf(false) }
     var section by remember { mutableIntStateOf(1) }
     var sectionExpanded by remember { mutableStateOf(false) }
     var questions by remember { mutableStateOf(emptyList<TestQuestion>()) }
@@ -56,7 +57,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     )
 
     fun startTest() {
-        questions = LearningTestFactory.create(words, section, level)
+        questions = LearningTestFactory.create(words, section, level, learningRussian)
         index = 0; score = 0; wrong = mutableListOf(); selected = null; chosenWrong = null; typed = ""; finished = false
         started = questions.isNotEmpty()
     }
@@ -107,6 +108,14 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
             }
         } else if (!started) {
             if (!finished) {
+                Text("Направление обучения", modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    color = Color(0xFF65676B), fontSize = 13.sp)
+                Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = !learningRussian, onClick = { learningRussian = false },
+                        label = { Text("🇷🇸 Сербский") })
+                    FilterChip(selected = learningRussian, onClick = { learningRussian = true },
+                        label = { Text("🇷🇺 Русский") })
+                }
                 Text("Уровень обучения", modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     color = Color(0xFF65676B), fontSize = 13.sp)
                 Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
