@@ -193,6 +193,29 @@ private fun PageHeader(title: String, subtitle: String, top: Int = 34) {
 }
 
 @Composable
+private fun HolidayGarland() {
+    val today = java.time.LocalDate.now()
+    if (today.monthValue != 12 && !(today.monthValue == 1 && today.dayOfMonth <= 14)) return
+    val lights = listOf(Color(0xFFE85D75), Color(0xFFF3C969), Color(0xFF5EAD8B), Color(0xFF78A9E8))
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+            lights.forEach { light ->
+                Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(light))
+            }
+            Text("✦", color = Color(0xFFD9A441), fontSize = 13.sp)
+            lights.reversed().forEach { light ->
+                Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(light))
+            }
+        }
+        Text("❄  ✧  ❄", color = Blue, fontSize = 15.sp)
+    }
+}
+
+@Composable
 private fun HomeScreen(
     cyrillicMode: Boolean,
     onScriptChange: (Boolean) -> Unit,
