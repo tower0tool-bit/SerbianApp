@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
+import java.time.LocalDate
 
 data class LearningWord(
     val id: Int,
@@ -153,24 +154,45 @@ object LearningProgressStore {
     fun unlockedLevel(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("unlocked_level", 0)
 
-    fun saveResult(context: Context, level: Int, score: Int, wrongQuestions: List<String>) {
+    fun saveResult(context: Context, level: Int, score: Int, wrongQuestions: List<String>, reviewed: List<String> = emptyList()) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val current = prefs.getInt("unlocked_level", 0)
         val passed = score >= 8
+        val today = LocalDate.now().toString()
+        val yesterday = LocalDate.now().minusDays(1).toString()
+        val previousDay = prefs.getString("last_study_day", null)
+        val streak = when (previousDay) {
+            today -> prefs.getInt("streak_days", 0)
+            yesterday -> prefs.getInt("streak_days", 0) + 1
+            else -> 1
+        }
+        val allReviewed = (prefs.getStringSet("reviewed_words", emptySet()) ?: emptySet()).toMutableSet()
+        allReviewed.addAll(reviewed)
         prefs.edit()
             .putInt("last_score", score)
             .putInt("last_level", level)
             .putInt("total_tests", prefs.getInt("total_tests", 0) + 1)
             .putInt("total_correct", prefs.getInt("total_correct", 0) + score)
             .putInt("total_wrong", prefs.getInt("total_wrong", 0) + (10 - score))
-             .putInt("unlocked_level", if (passed) maxOf(current, (level + 1).coerceAtMost(4)) else current)
+            .putInt("unlocked_level", if (passed) maxOf(current, (level + 1).coerceAtMost(4)) else current)
             .putStringSet("wrong_questions", wrongQuestions.toSet())
+            .putStringSet("reviewed_words", allReviewed)
+            .putString("last_study_day", today)
+            .putInt("streak_days", streak)
             .apply()
     }
 
     fun wrongQuestions(context: Context): Set<String> =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet("wrong_questions", emptySet()) ?: emptySet()
 
-    fun lastScore(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("last_score", 0)
+    fun reviewedWords(context: Context): List<String> =
+        (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet("reviewed_words", emptySet()) ?: emptySet()).toList()
+
+    fun totalTests(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("total_tests", 0)
+    fun totalCorrect(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("total_correct", 0)
+    fun totalWrong(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("total_wrong", 0)
+    fun streakDays(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("streak_days", 0)
+    fun lastScore(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("last_score", 0)
+    fun unlockedLevel(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("unlocked_level", 0)
 }
