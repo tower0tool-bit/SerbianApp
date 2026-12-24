@@ -40,6 +40,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     var score by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableStateOf(mutableListOf<TestQuestion>()) }
     var selected by remember { mutableStateOf<String?>(null) }
+    var chosenWrong by remember { mutableStateOf<String?>(null) }
     var typed by remember { mutableStateOf("") }
     var finished by remember { mutableStateOf(false) }
     var started by remember { mutableStateOf(false) }
@@ -55,7 +56,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
 
     fun startTest() {
         questions = LearningTestFactory.create(words, section, level)
-        index = 0; score = 0; wrong = mutableListOf(); selected = null; typed = ""; finished = false
+        index = 0; score = 0; wrong = mutableListOf(); selected = null; chosenWrong = null; typed = ""; finished = false
         started = questions.isNotEmpty()
     }
 
@@ -70,7 +71,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
             LearningProgressStore.saveResult(context, level, score)
             finished = true
         } else {
-            index++; selected = null; typed = ""
+            index++; selected = null; chosenWrong = null; typed = ""
         }
     }
 
@@ -90,6 +91,17 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                     Text("Словарь ещё не подключён", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text("Тесты готовы работать с полным словарём. Сейчас в приложении не найден файл serbian_dictionary.csv.")
                     Text("Слов в памяти приложения: 0", color = TestBlue, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        } else if (finished) {
+            Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Тест завершён", fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text("$score из 10 правильных", fontSize = 22.sp, color = TestBlue)
+                Text(if (score >= 8) "Отлично! Следующий уровень открыт." else "Нужно набрать 8 из 10, чтобы открыть следующий уровень.")
+                if (wrong.isNotEmpty()) Text("Ошибок: ${wrong.size}. Они будут доступны для повторения.", color = TestRed)
+                Button(onClick = { finished = false; started = false; level = LearningProgressStore.unlockedLevel(context) }) {
+                    Text("К уровням")
                 }
             }
         } else if (!started) {
@@ -128,19 +140,6 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                         Text("Начать тест · 10 вопросов")
                     }
                 }
-            } else {
-                Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Тест завершён", fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    Text("$score из 10 правильных", fontSize = 22.sp, color = TestBlue)
-                    Text(if (score >= 8) "Отлично! Следующий уровень открыт." else "Нужно набрать 8 из 10, чтобы открыть следующий уровень.")
-                    if (wrong.isNotEmpty()) {
-                        Text("Ошибок: ${wrong.size}. Их можно повторить в следующем занятии.", color = TestRed)
-                    }
-                    Button(onClick = { finished = false; started = false; level = LearningProgressStore.unlockedLevel(context) }) {
-                        Text("К уровням")
-                    }
-                }
             }
         } else {
             val q = questions[index]
@@ -175,18 +174,16 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                     }
                 } else {
                     q.options.forEach { option ->
-                        val isChosen = selected != null && option == q.answer
-                        val isWrong = selected == "wrong" && option != q.answer && selected != null
                         val targetColor = when {
                             selected != null && option == q.answer -> Color(0xFFE4F6EC)
-                            selected == "wrong" && option == selectedOption(q, selected) -> Color(0xFFFFE8E8)
+                            selected == "wrong" && option == chosenWrong -> Color(0xFFFFE8E8)
                             else -> Color.White
                         }
                         val animatedColor by animateColorAsState(targetColor, label = "answer-color")
-                        val scale by animateFloatAsState(if (selected == "wrong" && option == chosenWrong(q, selected)) .94f else 1f, label = "answer-scale")
+                        val scale by animateFloatAsState(if (selected == "wrong" && option == chosenWrong) .94f else 1f, label = "answer-scale")
                         Card(
                             modifier = Modifier.fillMaxWidth().scale(scale).clickable(enabled = selected == null) {
-                                if (option == q.answer) submit(true) else { selected = "wrong"; wrong.add(q) }
+                                if (option == q.answer) submit(true) else { chosenWrong = option; selected = "wrong"; wrong.add(q) }
                             },
                             colors = CardDefaults.cardColors(containerColor = animatedColor),
                             shape = RoundedCornerShape(15.dp)
@@ -209,5 +206,3 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     }
 }
 
-private fun selectedOption(question: TestQuestion, state: String?): String? = null
-private fun chosenWrong(question: TestQuestion, state: String?): String? = null
