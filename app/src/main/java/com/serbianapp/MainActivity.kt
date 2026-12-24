@@ -149,16 +149,16 @@ private fun HomeScreen(onStart: () -> Unit, onAlphabet: () -> Unit, onLessons: (
                 modifier = Modifier.fillMaxWidth().clickable { onStart() }) {
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Text(tr("continue"), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Text("Короткие уроки и практика слов", color = Color.White.copy(alpha = .92f), fontSize = 15.sp)
+                    Text(tr("home_subtitle"), color = Color.White.copy(alpha = .92f), fontSize = 15.sp)
                     Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Blue)) {
                         Text(tr("start"))
                     }
                 }
             }
         }
-        item { HomeCard(tr("alphabet"), "Сербская кириллица и латиница", onAlphabet) }
-        item { HomeCard(tr("lessons"), "Слова, упражнения и короткие задания", onLessons) }
-        item { HomeCard(tr("review"), "Карточки и работа над ошибками", onReview) }
+        item { HomeCard(tr("alphabet"), tr("alphabet_subtitle"), onAlphabet) }
+        item { HomeCard(tr("lessons"), tr("lessons_subtitle"), onLessons) }
+        item { HomeCard(tr("review"), tr("review_subtitle"), onReview) }
     }
 }
 
@@ -217,7 +217,7 @@ private fun DictionaryScreen() {
                     inner()
                 }
             )
-            if (query.isNotEmpty()) Text("Очистить", color = Blue, modifier = Modifier.clickable { query = "" })
+            if (query.isNotEmpty()) Text(tr("clear"), color = Blue, modifier = Modifier.clickable { query = "" })
         }
         Text(
             if (learningRussian) tr("russian_to_serbian") else tr("serbian_to_russian"),
@@ -251,7 +251,7 @@ private fun DictionaryScreen() {
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("ЧИТАЕТСЯ", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text(tr("pronounced"), color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             Text("[$pronunciation]", color = Blue, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         }
                     }
@@ -290,7 +290,7 @@ private fun PhrasebookScreen() {
     var expanded by remember { mutableIntStateOf(-1) }
     LaunchedEffect(Unit) { topics = PhrasebookRepository.load(context) }
     Column(Modifier.fillMaxSize()) {
-        PageHeader(tr("phrasebook"), "13 тем · диалоги и перевод", top = 38)
+        PageHeader(tr("phrasebook"), tr("phrasebook_subtitle"), top = 38)
         if (topics.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Blue)
@@ -307,7 +307,7 @@ private fun PhrasebookScreen() {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(topic.title, color = Ink, fontWeight = FontWeight.SemiBold,
                                     fontSize = 16.sp, modifier = Modifier.weight(1f))
-                                Text("${topic.entries.size} фраз", color = Muted, fontSize = 12.sp)
+                                Text("${topic.entries.size} ${tr("phrases_count")}", color = Muted, fontSize = 12.sp)
                                 Spacer(Modifier.width(8.dp))
                                 Text(if (expanded == index) "−" else "+", color = Blue, fontSize = 22.sp)
                             }
@@ -318,7 +318,7 @@ private fun PhrasebookScreen() {
                                     Text(phrase.latin, color = Blue, fontSize = 14.sp)
                                     Text(phrase.russian, color = Muted, fontSize = 14.sp)
                                 }
-                                if (topic.entries.isEmpty()) Text("В этой теме пока нет распознанных диалогов.", color = Muted)
+                                if (topic.entries.isEmpty()) Text(tr("empty_topic"), color = Muted)
                             }
                         }
                     }
@@ -349,13 +349,13 @@ private fun ProfileScreen(selectedLanguage: UiLanguage, onLanguageChange: (UiLan
             }
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("Мой прогресс", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Text("Начни заниматься, чтобы здесь появилась статистика.", color = Muted)
+                    Text(tr("my_progress"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(tr("progress_empty"), color = Muted)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCard("0", "Слов изучено", Modifier.weight(1f))
-                StatCard("0", "Дней подряд", Modifier.weight(1f))
+                StatCard("0", tr("words_learned"), Modifier.weight(1f))
+                StatCard("0", tr("days_streak"), Modifier.weight(1f))
             }
         }
     }
@@ -375,10 +375,10 @@ private fun StatCard(value: String, label: String, modifier: Modifier = Modifier
 private fun AlphabetScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Назад") }
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = tr("back")) }
             Column {
-                Text("Алфавит", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("30 букв · латиница и кириллица", color = Muted, fontSize = 13.sp)
+                Text(tr("alphabet_title"), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text(tr("alphabet_count"), color = Muted, fontSize = 13.sp)
             }
         }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -401,30 +401,30 @@ private fun AlphabetScreen(onBack: () -> Unit) {
 @Composable
 private fun LessonScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        PageHeader("Уроки", "Начните с базовых слов", top = 38)
+        PageHeader(tr("lessons"), tr("lessons_start"), top = 38)
         Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clickable { }, colors = CardDefaults.cardColors(containerColor = Color.White),
             shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Первые слова", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("Знакомство с простыми сербскими словами", color = Muted)
-                Text("Урок скоро станет доступен", color = Blue, fontWeight = FontWeight.SemiBold)
+                Text(tr("first_words"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text(tr("lesson_intro"), color = Muted)
+                Text(tr("lesson_soon"), color = Blue, fontWeight = FontWeight.SemiBold)
             }
         }
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 12.dp)) { Text("Назад") }
+        TextButton(onClick = onBack, modifier = Modifier.padding(start = 12.dp)) { Text(tr("back")) }
     }
 }
 
 @Composable
 private fun ReviewScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        PageHeader("Повторение", "Закрепляйте изученные слова", top = 38)
+        PageHeader(tr("review_title"), tr("review_desc"), top = 38)
         Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White),
             shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Пока нечего повторять", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("Изученные слова появятся здесь автоматически.", color = Muted)
+                Text(tr("nothing_review"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text(tr("review_empty"), color = Muted)
             }
         }
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 12.dp)) { Text("Назад") }
+        TextButton(onClick = onBack, modifier = Modifier.padding(start = 12.dp)) { Text(tr("back")) }
     }
 }
