@@ -1,0 +1,57 @@
+name: Generate SerbianApp Signing Key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate signing password
+        shell: bash
+        env:
+          KEY_PASSWORD: ${{ secrets.SERBIANAPP_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEY_PASSWORD" ] || [ "${#KEY_PASSWORD}" -lt 20 ]; then
+            echo "::error::Create repository secret SERBIANAPP_KEY_PASSWORD with at least 20 characters first."
+            exit 1
+          fi
+
+      - name: Generate and encrypt Android keystore
+        shell: bash
+        env:
+          KEY_PASSWORD: ${{ secrets.SERBIANAPP_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          keytool -genkeypair -v \
+            -keystore serbianapp-release.jks \
+            -storetype JKS \
+            -storepass "$KEY_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -alias serbianapp \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=SerbianApp, OU=Android, O=SerbianApp, L=Unknown, ST=Unknown, C=RS"
+
+          # Артефакт публичного репозитория содержит только AES-256 зашифрованный ключ.
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 600000 \
+            -in serbianapp-release.jks \
+            -out serbianapp-release.jks.enc \
+            -pass env:KEY_PASSWORD
+
+          base64 -w 0 serbianapp-release.jks.enc > serbianapp-keystore-encrypted.base64.txt
+
+          # Незашифрованный keystore удаляется до загрузки артефакта.
+          shred -u serbianapp-release.jks
+
+      - name: Upload encrypted keystore package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SerbianApp-encrypted-signing-key
+          path: |
+            serbianapp-release.jks.enc
+            serbianapp-keystore-encrypted.base64.txt
+          retention-days: 7
