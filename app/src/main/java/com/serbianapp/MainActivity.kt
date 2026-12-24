@@ -111,7 +111,7 @@ private fun SerbianApp() {
                     Modifier.fillMaxWidth().padding(bottom = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    val labels = listOf(tr("home"), tr("continue"), tr("dictionary"), tr("phrasebook"), tr("profile"))
+                    val labels = listOf(tr("home"), tr("course"), tr("dictionary"), tr("phrasebook"), tr("profile"))
                     val icons = listOf(Icons.Default.Home, Icons.Default.PlayArrow, Icons.Default.Book, Icons.Default.Chat, Icons.Default.Person)
                     Row(
                         Modifier.fillMaxWidth(0.96f).widthIn(max = 520.dp)
