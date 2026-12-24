@@ -1,7 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:allowBackup="true"
-        android:label="Serbian"
+        android:label="SerbianApp"
+        android:icon="@drawable/ic_serbian_launcher"
+        android:roundIcon="@drawable/ic_serbian_launcher"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
