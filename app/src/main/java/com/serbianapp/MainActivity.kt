@@ -40,10 +40,10 @@ import com.serbianapp.data.DictionaryRepository
 import com.serbianapp.data.SerbianAlphabet
 import com.serbianapp.data.LearningProgressStore
 
-private val Blue = Color(0xFF1877F2)
-private val Page = Color(0xFFF0F2F5)
-private val Ink = Color(0xFF1C1E21)
-private val Muted = Color(0xFF65676B)
+private val Blue = Color(0xFF78CDBA)
+private val Page = Color(0xFF101B17)
+private val Ink = Color(0xFFE7F0EA)
+private val Muted = Color(0xFF9DB0A5)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,7 +84,7 @@ private fun SerbianApp() {
     }
     val baseTypography = Typography()
     MaterialTheme(
-        colorScheme = lightColorScheme(primary = Blue, background = Page, surface = Color.White, onSurface = Ink),
+        colorScheme = darkColorScheme(primary = Blue, background = Page, surface = Surface, onSurface = Ink, onBackground = Ink),
         typography = Typography(
             displayLarge = baseTypography.displayLarge.copy(fontFamily = FontFamily.SansSerif),
             displayMedium = baseTypography.displayMedium.copy(fontFamily = FontFamily.SansSerif),
@@ -118,8 +118,8 @@ private fun SerbianApp() {
                             .height(68.dp)
                             .shadow(12.dp, RoundedCornerShape(24.dp))
                             .clip(RoundedCornerShape(24.dp))
-                            .background(Color.White.copy(alpha = 0.88f))
-                            .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(24.dp))
+                            .background(Surface.copy(alpha = 0.96f))
+                            .border(1.dp, Color(0xFF3A5148), RoundedCornerShape(24.dp))
                             .padding(horizontal = 5.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -135,7 +135,7 @@ private fun SerbianApp() {
                             ) {
                                 Box(
                                     Modifier.clip(RoundedCornerShape(14.dp))
-                                        .background(if (selected) Color(0xFFE7F3FF) else Color.Transparent)
+                                        .background(if (selected) Color(0xFF294B42) else Color.Transparent)
                                         .padding(horizontal = 12.dp, vertical = 4.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -258,7 +258,7 @@ private fun HomeScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                colors = CardDefaults.cardColors(containerColor = Surface)
             ) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(tr("study_script"), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
@@ -284,7 +284,7 @@ private fun HomeScreen(
                 Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Text(tr("continue"), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     Text(tr("home_subtitle"), color = Color.White.copy(alpha = .92f), fontSize = 15.sp)
-                    Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Blue)) {
+                    Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = SurfaceRaised, contentColor = Ink)) {
                         Text(tr("start"))
                     }
                 }
@@ -379,7 +379,7 @@ private fun DictionaryScreen(cyrillicMode: Boolean) {
         }
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
-                .background(Color.White, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 15.dp),
+                .background(Surface, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
