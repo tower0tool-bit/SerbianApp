@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
+        android:enableOnBackInvokedCallback="false"
         android:allowBackup="true"
         android:label="SerbianApp"
         android:icon="@drawable/ic_serbian_launcher"
