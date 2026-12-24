@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
 
     @Suppress("DEPRECATION")
     private fun requestHighRefreshRate() {
-        val modes = if (android.os.Build.VERSION.SDK_INT >= 23) display?.supportedModes?.toList().orEmpty() else emptyList()
+        val modes = if (android.os.Build.VERSION.SDK_INT >= 23) windowManager.defaultDisplay.supportedModes.toList() else emptyList()
         val preferred = modes.maxByOrNull { it.refreshRate } ?: return
         if (preferred.refreshRate >= 90f) {
             window.attributes = window.attributes.apply { preferredDisplayModeId = preferred.modeId }
@@ -250,7 +250,7 @@ private fun DictionaryScreen() {
             FilterChip(selected = !showingReview, onClick = { showingReview = false }, label = { Text(tr("all_words")) })
             FilterChip(selected = showingReview, onClick = { showingReview = true }, label = { Text("${tr("review")} (${reviewWords.size})") })
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
+        if (!showingReview) Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             dictionaryCategories.forEach { category ->
                 FilterChip(selected = selectedCategory == category, onClick = { selectedCategory = category },
@@ -341,14 +341,14 @@ private fun DictionaryScreen() {
 private fun dictionaryCategory(value: String): String {
     val v = value.lowercase()
     return when {
-        Regex("""\\b(ноль|один|одна|одно|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|сто|тысяча|первый|второй|третий)\\b""").containsMatchIn(v) -> "numbers"
-        Regex("""\\b(кто|что|где|куда|откуда|когда|почему|зачем|как|сколько|какой|какая|какое|которые|ли)\\b""").containsMatchIn(v) || v.contains("?") -> "questions"
-        Regex("""\\b(привет|здравств|добрый день|доброе утро|спасибо|пожалуйста|извините|простите|поздрав|до свидания|пока|здравствуйте)\\b""").containsMatchIn(v) -> "greetings"
-        Regex("""\\b(мама|папа|мать|отец|сын|дочь|брат|сестра|семья|муж|жена|бабуш|дедуш)\\b""").containsMatchIn(v) -> "family"
-        Regex("""\\b(хлеб|вода|молоко|кофе|чай|мясо|рыба|сыр|суп|еда|пить|есть|завтрак|обед|ужин|ресторан|вкусн)\\b""").containsMatchIn(v) -> "food"
-        Regex("""\\b(автобус|поезд|машин|автомобил|улиц|дорог|билет|вокзал|аэропорт|ехать|ехать|такси|транспорт)\\b""").containsMatchIn(v) -> "travel"
-        Regex("""\\b(час|минута|секунд|день|недел|месяц|год|сегодня|завтра|вчера|утро|вечер|ночь|время)\\b""").containsMatchIn(v) -> "time"
-        Regex("""\\b(работ|офис|професс|зарплат|деньг|цена|купить|продать|магазин|оплат|стоим)\\b""").containsMatchIn(v) -> "work"
+        Regex("""\b(ноль|один|одна|одно|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|сто|тысяча|первый|второй|третий)\b""").containsMatchIn(v) -> "numbers"
+        Regex("""\b(кто|что|где|куда|откуда|когда|почему|зачем|как|сколько|какой|какая|какое|которые|ли)\b""").containsMatchIn(v) || v.contains("?") -> "questions"
+        Regex("""\b(привет|здравств|добрый день|доброе утро|спасибо|пожалуйста|извините|простите|поздрав|до свидания|пока|здравствуйте)\b""").containsMatchIn(v) -> "greetings"
+        Regex("""\b(мама|папа|мать|отец|сын|дочь|брат|сестра|семья|муж|жена|бабуш|дедуш)\b""").containsMatchIn(v) -> "family"
+        Regex("""\b(хлеб|вода|молоко|кофе|чай|мясо|рыба|сыр|суп|еда|пить|есть|завтрак|обед|ужин|ресторан|вкусн)\b""").containsMatchIn(v) -> "food"
+        Regex("""\b(автобус|поезд|машин|автомобил|улиц|дорог|билет|вокзал|аэропорт|ехать|ехать|такси|транспорт)\b""").containsMatchIn(v) -> "travel"
+        Regex("""\b(час|минута|секунд|день|недел|месяц|год|сегодня|завтра|вчера|утро|вечер|ночь|время)\b""").containsMatchIn(v) -> "time"
+        Regex("""\b(работ|офис|професс|зарплат|деньг|цена|купить|продать|магазин|оплат|стоим)\b""").containsMatchIn(v) -> "work"
         else -> "daily"
     }
 }
