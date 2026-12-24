@@ -266,12 +266,12 @@ private fun HomeScreen(
                         FilterChip(
                             selected = !cyrillicMode,
                             onClick = { onScriptChange(false) },
-                            label = { Text("🇷🇸 Latinica") }
+                            label = { Text("🇷🇸 " + tr("latin_script")) }
                         )
                         FilterChip(
                             selected = cyrillicMode,
                             onClick = { onScriptChange(true) },
-                            label = { Text("🇷🇸 Ћирилица") }
+                            label = { Text("🇷🇸 " + tr("cyrillic_script")) }
                         )
                     }
                     Text(tr("study_script_hint"), color = Muted, fontSize = 12.sp)
