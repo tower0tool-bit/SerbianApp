@@ -224,12 +224,35 @@ private fun HomeScreen(
     onLessons: () -> Unit,
     onReview: () -> Unit
 ) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val context = LocalContext.current
+    val words = remember { DictionaryRepository.load(context) }
+    val streak = LearningProgressStore.streakDays(context)
+    val tests = LearningProgressStore.totalTests(context)
+    val dailyWord = remember(words) {
+        if (words.isEmpty()) null else words[java.time.LocalDate.now().dayOfYear % words.size]
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             HolidayGarland()
             Text("Serbian", color = Blue, fontSize = 27.sp, fontWeight = FontWeight.Bold)
             Text(tr("learn_serbian"), color = Muted, fontSize = 15.sp)
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeMetricCard(streak.toString(), tr("days_streak"), Modifier.weight(1f))
+                HomeMetricCard(tests.toString(), tr("tests_completed"), Modifier.weight(1f))
+            }
+        }
+        item {
+            dailyWord?.let { word ->
+                DailyWordCard(
+                    latin = word.latin,
+                    cyrillic = word.cyrillic,
+                    russian = word.russian.substringBefore(';').trim(),
+                    cyrillicMode = cyrillicMode
+                )
+            }
         }
         item {
             Card(
@@ -270,6 +293,35 @@ private fun HomeScreen(
         item { HomeCard(tr("alphabet"), tr("alphabet_subtitle"), onAlphabet) }
         item { HomeCard(tr("lessons"), tr("lessons_subtitle"), onLessons) }
         item { HomeCard(tr("review"), tr("review_subtitle"), onReview) }
+    }
+}
+
+@Composable
+private fun HomeMetricCard(value: String, label: String, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(value, color = Blue, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Muted, fontSize = 12.sp, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun DailyWordCard(latin: String, cyrillic: String, russian: String, cyrillicMode: Boolean) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text(tr("daily_word"), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(if (cyrillicMode) cyrillic else latin, color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            Text(russian, color = Blue, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        }
     }
 }
 
