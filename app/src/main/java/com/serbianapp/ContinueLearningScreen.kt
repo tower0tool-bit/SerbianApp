@@ -5,6 +5,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -72,7 +74,9 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFF0F2F5))) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFF0F2F5)).then(
+        if (!started && !finished) Modifier.verticalScroll(rememberScrollState()) else Modifier
+    )) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 20.dp, end = 20.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = tr("back")) }
