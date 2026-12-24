@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.serbianapp.data.PhrasebookRepository
+import com.serbianapp.data.DictionaryRepository
 import com.serbianapp.data.SerbianAlphabet
 
 private val Blue = Color(0xFF1877F2)
@@ -68,11 +69,12 @@ private fun SerbianApp() {
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
                 when {
+                    subPage == "continue" -> ContinueLearningScreen { subPage = null }
                     subPage == "alphabet" -> AlphabetScreen { subPage = null }
                     subPage == "lesson" -> LessonScreen { subPage = null }
                     subPage == "review" -> ReviewScreen { subPage = null }
                     tab == 0 -> HomeScreen(
-                        onStart = { tab = 1; subPage = null },
+                        onStart = { subPage = "continue" },
                         onAlphabet = { subPage = "alphabet" },
                         onLessons = { subPage = "lesson" },
                         onReview = { subPage = "review" }
@@ -135,15 +137,13 @@ private fun HomeCard(title: String, subtitle: String, action: () -> Unit) {
 @Composable
 private fun DictionaryScreen() {
     var query by remember { mutableStateOf("") }
-    val words = remember {
-        SerbianAlphabet.letters.map { Triple(it.exampleLatin, it.exampleCyrillic, it.exampleRussian) }
-            .distinctBy { it.first.lowercase() }.sortedBy { it.first }
-    }
+    val context = LocalContext.current
+    val words = remember { DictionaryRepository.load(context).map { Triple(it.latin, it.cyrillic, it.russian) } }
     val filtered = words.filter { (latin, cyr, ru) ->
         query.isBlank() || latin.contains(query, true) || cyr.contains(query, true) || ru.contains(query, true)
     }
     Column(Modifier.fillMaxSize()) {
-        PageHeader("Словарь", "Сербские слова и перевод", top = 38)
+        PageHeader("Словарь", "${words.size} слов · латиница и кириллица", top = 38)
         Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(Icons.Default.Search, contentDescription = null, tint = Muted)
@@ -169,7 +169,6 @@ private fun DictionaryScreen() {
     }
 }
 
-@Composable
 @Composable
 private fun PhrasebookScreen() {
     val context = LocalContext.current
