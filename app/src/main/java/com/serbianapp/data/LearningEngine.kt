@@ -1,0 +1,138 @@
+package com.serbianapp.data
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.Normalizer
+
+data class LearningWord(
+    val id: Int,
+    val latin: String,
+    val cyrillic: String,
+    val russian: String
+) {
+    fun acceptedSerbian(): Set<String> = setOf(latin, cyrillic).map { it.trim() }.filter { it.isNotBlank() }.toSet()
+}
+
+object DictionaryRepository {
+    @Volatile private var cache: List<LearningWord>? = null
+
+    fun load(context: Context): List<LearningWord> {
+        cache?.let { return it }
+        val parsed = runCatching {
+            context.assets.open("serbian_dictionary.csv").bufferedReader(Charsets.UTF_8).useLines { lines ->
+                lines.drop(1).mapIndexedNotNull { index, line ->
+                    val cols = parseCsvLine(line)
+                    if (cols.size < 3) return@mapIndexedNotNull null
+                    val cyr = cols[1].trim()
+                    val latin = cols[0].trim().ifBlank { transliterate(cyr) }
+                    val ru = cols[2].trim()
+                    if (cyr.isBlank() || ru.isBlank()) null else LearningWord(index + 1, latin, cyr, ru)
+                }.toList()
+            }
+        }.getOrDefault(emptyList())
+        cache = parsed
+        return parsed
+    }
+
+    private fun parseCsvLine(line: String): List<String> {
+        val out = mutableListOf<String>()
+        val cell = StringBuilder()
+        var quoted = false
+        var i = 0
+        while (i < line.length) {
+            val c = line[i]
+            when {
+                c == '"' && quoted && i + 1 < line.length && line[i + 1] == '"' -> { cell.append('"'); i++ }
+                c == '"' -> quoted = !quoted
+                c == ',' && !quoted -> { out += cell.toString(); cell.clear() }
+                else -> cell.append(c)
+            }
+            i++
+        }
+        out += cell.toString()
+        return out
+    }
+
+    private fun transliterate(value: String): String {
+        val map = mapOf(
+            'а' to "a", 'б' to "b", 'в' to "v", 'г' to "g", 'д' to "d", 'ђ' to "đ",
+            'е' to "e", 'ж' to "ž", 'з' to "z", 'и' to "i", 'ј' to "j", 'к' to "k",
+            'л' to "l", 'љ' to "lj", 'м' to "m", 'н' to "n", 'њ' to "nj", 'о' to "o",
+            'п' to "p", 'р' to "r", 'с' to "s", 'т' to "t", 'ћ' to "ć", 'у' to "u",
+            'ф' to "f", 'х' to "h", 'ц' to "c", 'ч' to "č", 'џ' to "dž", 'ш' to "š"
+        )
+        return buildString {
+            value.forEach { ch ->
+                val lower = map[ch.lowercaseChar()]
+                append(if (lower == null) ch else if (ch.isUpperCase()) lower.replaceFirstChar { it.uppercase() } else lower)
+            }
+        }
+    }
+}
+
+data class TestQuestion(
+    val prompt: String,
+    val answer: String,
+    val accepted: Set<String>,
+    val options: List<String>,
+    val writing: Boolean
+)
+
+object LearningTestFactory {
+    fun create(words: List<LearningWord>, section: Int, level: Int): List<TestQuestion> {
+        if (words.size < 4) return emptyList()
+        val start = ((section - 1).coerceAtLeast(0) * 100).coerceAtMost((words.size - 1).coerceAtLeast(0))
+        val pool = words.drop(start).take(100).ifEmpty { words.take(100) }
+        val selected = pool.shuffled().take(10)
+        return selected.mapIndexed { index, word ->
+            val writing = level >= 2 && (level >= 3 || index % 3 == 2)
+            if (writing) {
+                TestQuestion(
+                    prompt = "Напишите на сербском: ${word.russian.substringBefore(';').trim()}",
+                    answer = word.latin,
+                    accepted = word.acceptedSerbian(),
+                    options = emptyList(),
+                    writing = true
+                )
+            } else {
+                val correct = word.russian.substringBefore(';').trim()
+                val distractors = pool.filter { it.id != word.id }
+                    .map { it.russian.substringBefore(';').trim() }
+                    .filter { it.isNotBlank() && !it.equals(correct, true) }
+                    .distinct().shuffled().take(3)
+                val choices = (distractors + correct).distinct().shuffled().take(4)
+                TestQuestion(
+                    prompt = "${word.latin} · ${word.cyrillic}",
+                    answer = correct,
+                    accepted = setOf(correct),
+                    options = choices,
+                    writing = false
+                )
+            }
+        }
+    }
+}
+
+object LearningProgressStore {
+    private const val PREFS = "learning_progress"
+    fun unlockedLevel(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("unlocked_level", 0)
+
+    fun saveResult(context: Context, level: Int, score: Int) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val current = prefs.getInt("unlocked_level", 0)
+        val passed = score >= 8
+        prefs.edit()
+            .putInt("last_score", score)
+            .putInt("last_level", level)
+            .putInt("total_tests", prefs.getInt("total_tests", 0) + 1)
+            .putInt("total_correct", prefs.getInt("total_correct", 0) + score)
+            .putInt("total_wrong", prefs.getInt("total_wrong", 0) + (10 - score))
+            .putInt("unlocked_level", if (passed) maxOf(current, (level + 1).coerceAtMost(4)) else current)
+            .apply()
+    }
+
+    fun lastScore(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("last_score", 0)
+}
