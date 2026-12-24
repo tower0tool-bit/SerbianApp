@@ -72,7 +72,9 @@ private fun SerbianApp() {
     var tab by remember { mutableIntStateOf(0) }
     var subPage by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-    var language by remember { mutableStateOf(runCatching { UiLanguage.valueOf(context.getSharedPreferences("serbian_app", 0).getString("language", "RUSSIAN") ?: "RUSSIAN") }.getOrDefault(UiLanguage.RUSSIAN)) }
+    val settings = remember { context.getSharedPreferences("serbian_app", 0) }
+    var language by remember { mutableStateOf(runCatching { UiLanguage.valueOf(settings.getString("language", "RUSSIAN") ?: "RUSSIAN") }.getOrDefault(UiLanguage.RUSSIAN)) }
+    var cyrillicMode by remember { mutableStateOf(settings.getBoolean("cyrillic_mode", false)) }
     BackHandler {
         when {
             subPage != null -> subPage = null
@@ -109,14 +111,16 @@ private fun SerbianApp() {
                     Modifier.fillMaxWidth().padding(bottom = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    val labels = listOf(tr("home"), tr("dictionary"), tr("phrasebook"), tr("profile"))
-                    val icons = listOf(Icons.Default.Home, Icons.Default.Book, Icons.Default.Chat, Icons.Default.Person)
+                    val labels = listOf(tr("home"), tr("continue"), tr("dictionary"), tr("phrasebook"), tr("profile"))
+                    val icons = listOf(Icons.Default.Home, Icons.Default.PlayArrow, Icons.Default.Book, Icons.Default.Chat, Icons.Default.Person)
                     Row(
-                        Modifier.fillMaxWidth(0.90f).widthIn(max = 440.dp)
-                            .height(62.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(Color.White.copy(alpha = 0.24f))
-                            .padding(horizontal = 7.dp, vertical = 4.dp),
+                        Modifier.fillMaxWidth(0.96f).widthIn(max = 520.dp)
+                            .height(68.dp)
+                            .shadow(12.dp, RoundedCornerShape(24.dp))
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Color.White.copy(alpha = 0.88f))
+                            .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(24.dp))
+                            .padding(horizontal = 5.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         labels.forEachIndexed { i, label ->
@@ -131,8 +135,8 @@ private fun SerbianApp() {
                             ) {
                                 Box(
                                     Modifier.clip(RoundedCornerShape(14.dp))
-                                        .background(if (selected) Color(0xFFE7F3FF).copy(alpha = 0.55f) else Color.Transparent)
-                                        .padding(horizontal = 15.dp, vertical = 3.dp),
+                                        .background(if (selected) Color(0xFFE7F3FF) else Color.Transparent)
+                                        .padding(horizontal = 12.dp, vertical = 4.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(icons[i], contentDescription = label,
@@ -150,21 +154,27 @@ private fun SerbianApp() {
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
                 when {
-                    subPage == "continue" -> ContinueLearningScreen { subPage = null }
+                    subPage == "continue" -> ContinueLearningScreen(cyrillicMode = cyrillicMode) { subPage = null }
                     subPage == "alphabet" -> AlphabetScreen { subPage = null }
                     subPage == "lesson" -> LessonScreen { subPage = null }
                     subPage == "review" -> ReviewScreen { subPage = null }
                     tab == 0 -> HomeScreen(
-                        onStart = { subPage = "continue" },
+                        cyrillicMode = cyrillicMode,
+                        onScriptChange = { selected ->
+                            cyrillicMode = selected
+                            settings.edit().putBoolean("cyrillic_mode", selected).apply()
+                        },
+                        onStart = { tab = 1 },
                         onAlphabet = { subPage = "alphabet" },
-                        onLessons = { subPage = "lesson" },
+                        onLessons = { tab = 1 },
                         onReview = { subPage = "review" }
                     )
-                    tab == 1 -> DictionaryScreen()
-                    tab == 2 -> PhrasebookScreen()
+                    tab == 1 -> ContinueLearningScreen(cyrillicMode = cyrillicMode) { tab = 0 }
+                    tab == 2 -> DictionaryScreen(cyrillicMode = cyrillicMode)
+                    tab == 3 -> PhrasebookScreen()
                     else -> ProfileScreen(language) { selected ->
                         language = selected
-                        context.getSharedPreferences("serbian_app", 0).edit().putString("language", selected.name).apply()
+                        settings.edit().putString("language", selected.name).apply()
                     }
                 }
             }
@@ -183,12 +193,44 @@ private fun PageHeader(title: String, subtitle: String, top: Int = 34) {
 }
 
 @Composable
-private fun HomeScreen(onStart: () -> Unit, onAlphabet: () -> Unit, onLessons: () -> Unit, onReview: () -> Unit) {
+private fun HomeScreen(
+    cyrillicMode: Boolean,
+    onScriptChange: (Boolean) -> Unit,
+    onStart: () -> Unit,
+    onAlphabet: () -> Unit,
+    onLessons: () -> Unit,
+    onReview: () -> Unit
+) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
+            HolidayGarland()
             Text("Serbian", color = Blue, fontSize = 27.sp, fontWeight = FontWeight.Bold)
             Text(tr("learn_serbian"), color = Muted, fontSize = 15.sp)
+        }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(tr("study_script"), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = !cyrillicMode,
+                            onClick = { onScriptChange(false) },
+                            label = { Text("🇷🇸 Latinica") }
+                        )
+                        FilterChip(
+                            selected = cyrillicMode,
+                            onClick = { onScriptChange(true) },
+                            label = { Text("🇷🇸 Ћирилица") }
+                        )
+                    }
+                    Text(tr("study_script_hint"), color = Muted, fontSize = 12.sp)
+                }
+            }
         }
         item {
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Blue),
@@ -220,7 +262,7 @@ private fun HomeCard(title: String, subtitle: String, action: () -> Unit) {
 }
 
 @Composable
-private fun DictionaryScreen() {
+private fun DictionaryScreen(cyrillicMode: Boolean) {
     var query by remember { mutableStateOf("") }
     var learningRussian by remember { mutableStateOf(false) }
     var showingReview by remember { mutableStateOf(false) }
@@ -241,7 +283,7 @@ private fun DictionaryScreen() {
         query.isBlank() || prompt.contains(query, true) || answer.contains(query, true)
     }
     Column(Modifier.fillMaxSize()) {
-        PageHeader(tr("dictionary"), "${words.size} ${tr("words")} · ${tr("two_directions")}", top = 38)
+        PageHeader(tr("dictionary"), "${words.size} ${tr("words")} · ${tr("two_directions")}", top = 18)
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = !showingReview, onClick = { showingReview = false }, label = { Text(tr("all_words")) })
             FilterChip(selected = showingReview, onClick = { showingReview = true }, label = { Text("${tr("review")} (${reviewWords.size})") })
@@ -254,14 +296,14 @@ private fun DictionaryScreen() {
             }
         }
         if (!showingReview) Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 1.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(selected = !learningRussian, onClick = { learningRussian = false }, label = { Text(tr("learn_serbian_mode")) })
             FilterChip(selected = learningRussian, onClick = { learningRussian = true }, label = { Text(tr("learn_russian_mode")) })
         }
         Row(
-            Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth()
+            Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
                 .background(Color.White, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -286,7 +328,8 @@ private fun DictionaryScreen() {
             modifier = Modifier.padding(start = 22.dp, top = 12.dp, bottom = 8.dp)
         )
         LazyColumn(
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             if (showingReview) {
@@ -311,12 +354,12 @@ private fun DictionaryScreen() {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             if (learningRussian) {
                                 Text("🇷🇺  ${ru.substringBefore(';').trim()}", color = Ink,
-                                    fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                                Text("🇷🇸  $latin  ·  $cyr", color = Ink, fontSize = 16.sp)
+                                    fontWeight = FontWeight.SemiBold, fontSize = 19.sp)
+                                Text("🇷🇸  ${if (cyrillicMode) cyr else latin}", color = Ink, fontSize = 17.sp)
                             } else {
-                                Text("🇷🇸  $latin  ·  $cyr", color = Ink,
-                                    fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-                                Text("🇷🇺  ${ru.substringBefore(';').trim()}", color = Ink, fontSize = 16.sp)
+                                Text("🇷🇸  ${if (cyrillicMode) cyr else latin}", color = Ink,
+                                    fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
+                                Text("🇷🇺  ${ru.substringBefore(';').trim()}", color = Ink, fontSize = 17.sp)
                             }
                         }
                         Spacer(Modifier.width(10.dp))
