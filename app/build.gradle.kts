@@ -8,6 +8,19 @@ android {
     namespace = "com.serbianapp"
     compileSdk = 36
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("SERBIANAPP_KEYSTORE_FILE")
+            val keystorePassword = System.getenv("SERBIANAPP_KEY_PASSWORD")
+            if (!keystorePath.isNullOrBlank() && !keystorePassword.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = "serbianapp"
+                keyPassword = keystorePassword
+            }
+        }
+    }
+
     defaultConfig {
         applicationId = "com.serbianapp"
         minSdk = 26
@@ -24,6 +37,13 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
     }
 
     buildFeatures { compose = true }
