@@ -65,7 +65,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
 
     fun next() {
         if (index >= questions.lastIndex) {
-            LearningProgressStore.saveResult(context, level, score, wrong.map { it.prompt })
+            LearningProgressStore.saveResult(context, level, score, wrong.map { it.prompt }, questions.map { "${it.prompt}|||${it.answer}" })
             finished = true
         } else {
             index++; selected = null; chosenWrong = null; typed = ""
