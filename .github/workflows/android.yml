@@ -27,33 +27,12 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
-      - name: Restore release signing key
-        shell: bash
-        env:
-          KEY_PASSWORD: ${{ secrets.SERBIANAPP_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          if [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::Missing SERBIANAPP_KEY_PASSWORD repository secret."
-            exit 1
-          fi
-          base64 -d signing/serbianapp-release.jks.enc.base64 > serbianapp-release.jks.enc
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \\
-            -in serbianapp-release.jks.enc \\
-            -out serbianapp-release.jks \\
-            -pass env:KEY_PASSWORD
-          keytool -list -keystore serbianapp-release.jks -storepass "$KEY_PASSWORD" -alias serbianapp
-      - name: Build debug and signed release APKs
-        env:
-          SERBIANAPP_KEYSTORE_FILE: ${{ github.workspace }}/serbianapp-release.jks
-          SERBIANAPP_KEY_PASSWORD: ${{ secrets.SERBIANAPP_KEY_PASSWORD }}
-        run: gradle --no-daemon assembleDebug assembleRelease
-      - name: Upload APKs
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SerbianApp-APKs
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/app-release.apk
+          name: SerbianApp-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
