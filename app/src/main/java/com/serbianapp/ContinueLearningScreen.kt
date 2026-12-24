@@ -35,6 +35,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
     val words = remember { DictionaryRepository.load(context) }
     var level by remember { mutableIntStateOf(LearningProgressStore.unlockedLevel(context)) }
     var section by remember { mutableIntStateOf(1) }
+    var sectionExpanded by remember { mutableStateOf(false) }
     var questions by remember { mutableStateOf(emptyList<TestQuestion>()) }
     var index by remember { mutableIntStateOf(0) }
     var score by remember { mutableIntStateOf(0) }
@@ -128,13 +129,20 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                         }
                     }
                     Text("Раздел словаря", color = Color(0xFF65676B), fontSize = 13.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (1..minOf(5, (words.size + 99) / 100)).forEach { n ->
-                            FilterChip(selected = section == n, onClick = { section = n },
-                                label = { Text("$n") })
+                    Box {
+                        OutlinedButton(onClick = { sectionExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Раздел $section из ${(words.size + 99) / 100}")
+                        }
+                        DropdownMenu(expanded = sectionExpanded, onDismissRequest = { sectionExpanded = false }) {
+                            (1..((words.size + 99) / 100)).forEach { n ->
+                                DropdownMenuItem(
+                                    text = { Text("Раздел $n · слова ${(n - 1) * 100 + 1}–${minOf(n * 100, words.size)}") },
+                                    onClick = { section = n; sectionExpanded = false }
+                                )
+                            }
                         }
                     }
-                    Text("Раздел содержит до 100 слов. Тест состоит из 10 вопросов.", color = Color(0xFF65676B), fontSize = 12.sp)
+                    Text("В каждом разделе до 100 слов. Тест состоит из 10 вопросов.", color = Color(0xFF65676B), fontSize = 12.sp)
                     Button(onClick = { startTest() }, modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = TestBlue)) {
                         Text("Начать тест · 10 вопросов")
@@ -180,9 +188,10 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
                             else -> Color.White
                         }
                         val animatedColor by animateColorAsState(targetColor, label = "answer-color")
-                        val scale by animateFloatAsState(if (selected == "wrong" && option == chosenWrong) .94f else 1f, label = "answer-scale")
+                        val scale by animateFloatAsState(if (selected == "wrong" && option == chosenWrong) .82f else 1f, label = "answer-scale")
+                        val opacity by animateFloatAsState(if (selected == "wrong" && option == chosenWrong) .18f else 1f, label = "answer-opacity")
                         Card(
-                            modifier = Modifier.fillMaxWidth().scale(scale).clickable(enabled = selected == null) {
+                            modifier = Modifier.fillMaxWidth().scale(scale).alpha(opacity).clickable(enabled = selected == null) {
                                 if (option == q.answer) submit(true) else { chosenWrong = option; selected = "wrong"; wrong.add(q) }
                             },
                             colors = CardDefaults.cardColors(containerColor = animatedColor),
