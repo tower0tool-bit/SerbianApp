@@ -57,21 +57,48 @@ private fun SerbianApp() {
         Scaffold(
             containerColor = Page,
             bottomBar = {
-                Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).shadow(12.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(Color.White.copy(alpha = .82f)).border(1.dp, Color.White.copy(alpha = .9f), RoundedCornerShape(28.dp))) {
-                  NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
+                Box(
+                    Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     val labels = listOf(tr("home"), tr("dictionary"), tr("phrasebook"), tr("profile"))
                     val icons = listOf(Icons.Default.Home, Icons.Default.Book, Icons.Default.Chat, Icons.Default.Person)
-                    labels.forEachIndexed { i, label ->
-                        NavigationBarItem(
-                            selected = tab == i && subPage == null,
-                            onClick = { tab = i; subPage = null },
-                            icon = { Icon(icons[i], contentDescription = label) },
-                            label = { Text(label, maxLines = 1, fontWeight = FontWeight.SemiBold) },
-                            colors = NavigationBarItemDefaults.colors(selectedIconColor = Blue, selectedTextColor = Blue,
-                                indicatorColor = Color(0xFFE7F3FF), unselectedIconColor = Muted, unselectedTextColor = Muted)
-                        )
+                    Row(
+                        Modifier.fillMaxWidth(0.90f).widthIn(max = 440.dp)
+                            .height(68.dp)
+                            .shadow(10.dp, RoundedCornerShape(24.dp))
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Color.White.copy(alpha = 0.58f))
+                            .border(1.dp, Color.White.copy(alpha = 0.72f), RoundedCornerShape(24.dp))
+                            .padding(horizontal = 7.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        labels.forEachIndexed { i, label ->
+                            val selected = tab == i && subPage == null
+                            Column(
+                                Modifier.weight(1f).fillMaxHeight()
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .clickable { tab = i; subPage = null }
+                                    .padding(vertical = 5.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Box(
+                                    Modifier.clip(RoundedCornerShape(14.dp))
+                                        .background(if (selected) Color(0xFFE7F3FF).copy(alpha = 0.82f) else Color.Transparent)
+                                        .padding(horizontal = 15.dp, vertical = 3.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(icons[i], contentDescription = label,
+                                        tint = if (selected) Blue else Muted,
+                                        modifier = Modifier.size(21.dp))
+                                }
+                                Text(label, maxLines = 1, fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (selected) Blue else Muted)
+                            }
+                        }
                     }
-                  }
                 }
             }
         ) { padding ->
