@@ -85,7 +85,7 @@ object LearningTestFactory {
         val start = ((section - 1).coerceAtLeast(0) * 100).coerceAtMost((words.size - 1).coerceAtLeast(0))
         val pool = words.drop(start).take(100).ifEmpty { words.take(100) }
         val selected = pool.shuffled().take(10)
-        return selected.mapIndexed { index, word ->
+        val result = selected.mapIndexed { index, word ->
             val writing = when (level) {
                 0 -> false
                 1 -> index % 4 == 3
@@ -116,7 +116,17 @@ object LearningTestFactory {
                     writing = false
                 )
             }
+        }.toMutableList()
+        if (level >= 1 && result.size > 3) {
+            result[3] = TestQuestion(
+                prompt = "Напишите на сербском: Мой папа",
+                answer = "Moj tata",
+                accepted = setOf("Moj tata", "Мој тата"),
+                options = emptyList(),
+                writing = true
+            )
         }
+        return result
     }
 }
 
