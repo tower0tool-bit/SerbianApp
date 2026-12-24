@@ -193,6 +193,4 @@ object LearningProgressStore {
     fun totalWrong(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("total_wrong", 0)
     fun streakDays(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("streak_days", 0)
     fun lastScore(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("last_score", 0)
-    fun unlockedLevel(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("unlocked_level", 0)
 }
