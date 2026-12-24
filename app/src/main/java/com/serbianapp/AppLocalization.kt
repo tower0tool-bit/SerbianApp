@@ -95,7 +95,11 @@ private val translations = mapOf(
     "correct" to listOf("Верно!", "Тачно!", "Correct!", "Richtig!", "正确！", "Correct !"),
     "correct_answer" to listOf("Правильный ответ", "Тачан одговор", "Correct answer", "Richtige Antwort", "正确答案", "Bonne réponse"),
     "finish_test" to listOf("Завершить тест", "Заврши тест", "Finish test", "Test beenden", "完成测试", "Terminer le test"),
-    "next_question" to listOf("Следующий вопрос", "Следеће питање", "Next question", "Nächste Frage", "下一题", "Question suivante")
+    "next_question" to listOf("Следующий вопрос", "Следеће питање", "Next question", "Nächste Frage", "下一题", "Question suivante"),
+    "two_directions" to listOf("два направления обучения", "два смера учења", "two learning directions", "zwei Lernrichtungen", "两种学习方向", "deux sens d’apprentissage"),
+    "dictionary_missing" to listOf("Тесты готовы работать с полным словарём. Сейчас не найден файл serbian_dictionary.csv.", "Тестови су спремни за рад са целим речником. Датотека serbian_dictionary.csv није пронађена.", "Tests are ready for the full dictionary, but serbian_dictionary.csv was not found.", "Die Tests sind für das vollständige Wörterbuch bereit, aber serbian_dictionary.csv wurde nicht gefunden.", "测试已准备好使用完整词典，但未找到 serbian_dictionary.csv。", "Les tests sont prêts pour le dictionnaire complet, mais serbian_dictionary.csv est introuvable."),
+    "words_in_memory" to listOf("Слов в памяти приложения: 0", "Речи у меморији апликације: 0", "Words in app memory: 0", "Wörter im App-Speicher: 0", "应用内存中的单词：0", "Mots en mémoire : 0"),
+    "section_label" to listOf("Раздел", "Одељак", "Section", "Abschnitt", "章节", "Section")
 )
 
 @Composable
