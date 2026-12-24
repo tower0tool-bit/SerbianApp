@@ -86,8 +86,8 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
             Card(Modifier.padding(20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(tr("dictionary") + " · " + tr("no_results"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Text("Тесты готовы работать с полным словарём. Сейчас в приложении не найден файл serbian_dictionary.csv.")
-                    Text("Слов в памяти приложения: 0", color = TestBlue, fontWeight = FontWeight.SemiBold)
+                    Text(tr("dictionary_missing"))
+                    Text(tr("words_in_memory"), color = TestBlue, fontWeight = FontWeight.SemiBold)
                 }
             }
         } else if (finished) {
@@ -159,7 +159,7 @@ fun ContinueLearningScreen(onBack: () -> Unit) {
             Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("${levels[level]} · Раздел $section", color = Color(0xFF65676B), fontSize = 13.sp)
+                    Text("${levels[level]} · ${tr("section")} $section", color = Color(0xFF65676B), fontSize = 13.sp)
                     Text("${index + 1}/10", color = TestBlue, fontWeight = FontWeight.SemiBold)
                 }
                 LinearProgressIndicator(progress = { (index + 1) / 10f }, modifier = Modifier.fillMaxWidth(),
