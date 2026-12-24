@@ -4,26 +4,34 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.serbianapp.data.SerbianAlphabet
 
-private val FacebookBlue = Color(0xFF1877F2)
-private val PageBackground = Color(0xFFF0F2F5)
-private val MainText = Color(0xFF1C1E21)
-private val SecondaryText = Color(0xFF65676B)
+private val Blue = Color(0xFF1877F2)
+private val Page = Color(0xFFF0F2F5)
+private val Ink = Color(0xFF1C1E21)
+private val Muted = Color(0xFF65676B)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,104 +42,244 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun SerbianApp() {
-    var selectedTab by remember { mutableStateOf(0) }
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = FacebookBlue,
-            onPrimary = Color.White,
-            background = PageBackground,
-            surface = Color.White,
-            onSurface = MainText
-        )
-    ) {
+    var tab by remember { mutableIntStateOf(0) }
+    var subPage by remember { mutableStateOf<String?>(null) }
+    MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Page, surface = Color.White, onSurface = Ink)) {
         Scaffold(
-            containerColor = PageBackground,
+            containerColor = Page,
             bottomBar = {
                 NavigationBar(containerColor = Color.White) {
-                    val items = listOf("Главная", "Словарь", "Разговорник", "Профиль")
+                    val labels = listOf("Главная", "Словарь", "Разговорник", "Профиль")
                     val icons = listOf(Icons.Default.Home, Icons.Default.Book, Icons.Default.Chat, Icons.Default.Person)
-                    items.forEachIndexed { index, label ->
+                    labels.forEachIndexed { i, label ->
                         NavigationBarItem(
-                            selected = selectedTab == index,
-                            onClick = { selectedTab = index },
-                            icon = { Icon(icons[index], contentDescription = label) },
-                            label = { Text(label, maxLines = 1) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = FacebookBlue,
-                                selectedTextColor = FacebookBlue,
-                                indicatorColor = Color(0xFFE7F3FF),
-                                unselectedIconColor = SecondaryText,
-                                unselectedTextColor = SecondaryText
-                            )
+                            selected = tab == i && subPage == null,
+                            onClick = { tab = i; subPage = null },
+                            icon = { Icon(icons[i], contentDescription = label) },
+                            label = { Text(label, maxLines = 1, fontWeight = FontWeight.SemiBold) },
+                            colors = NavigationBarItemDefaults.colors(selectedIconColor = Blue, selectedTextColor = Blue,
+                                indicatorColor = Color(0xFFE7F3FF), unselectedIconColor = Muted, unselectedTextColor = Muted)
                         )
                     }
                 }
             }
         ) { padding ->
-            when (selectedTab) {
-                0 -> HomeScreen(Modifier.padding(padding))
-                1 -> SimpleScreen("Словарь", "Здесь появится база сербских слов")
-                2 -> SimpleScreen("Разговорник", "Здесь появятся тематические диалоги")
-                else -> SimpleScreen("Профиль", "Твой прогресс обучения")
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeScreen(modifier: Modifier = Modifier) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Text("Serbian", color = FacebookBlue, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-            Text("Учить сербский каждый день", color = SecondaryText, fontSize = 14.sp)
-        }
-        item {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = FacebookBlue),
-                shape = RoundedCornerShape(22.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Продолжить обучение", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("Короткие уроки и практика слов", color = Color.White.copy(alpha = .9f))
-                    Button(
-                        onClick = { },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = FacebookBlue)
-                    ) { Text("Начать") }
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                when {
+                    subPage == "alphabet" -> AlphabetScreen { subPage = null }
+                    subPage == "lesson" -> LessonScreen { subPage = null }
+                    subPage == "review" -> ReviewScreen { subPage = null }
+                    tab == 0 -> HomeScreen(
+                        onStart = { tab = 1; subPage = null },
+                        onAlphabet = { subPage = "alphabet" },
+                        onLessons = { subPage = "lesson" },
+                        onReview = { subPage = "review" }
+                    )
+                    tab == 1 -> DictionaryScreen()
+                    tab == 2 -> PhrasebookScreen()
+                    else -> ProfileScreen()
                 }
             }
         }
-        item { SectionCard("Алфавит", "Сербская кириллица и латиница") }
-        item { SectionCard("Уроки", "Слова, упражнения и короткие задания") }
-        item { SectionCard("Повторение", "Карточки и работа над ошибками") }
     }
 }
 
 @Composable
-private fun SectionCard(title: String, subtitle: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(18.dp)
-    ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(title, color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-            Text(subtitle, color = SecondaryText, fontSize = 14.sp)
+private fun PageHeader(title: String, subtitle: String, top: Int = 34) {
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = top.dp, bottom = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Text(title, color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = Muted, fontSize = 15.sp)
+    }
+}
+
+@Composable
+private fun HomeScreen(onStart: () -> Unit, onAlphabet: () -> Unit, onLessons: () -> Unit, onReview: () -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 30.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item {
+            Text("Serbian", color = Blue, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Text("Учите сербский каждый день", color = Muted, fontSize = 15.sp)
+        }
+        item {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Blue),
+                modifier = Modifier.fillMaxWidth().clickable { onStart() }) {
+                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Text("Продолжить обучение", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text("Короткие уроки и практика слов", color = Color.White.copy(alpha = .92f), fontSize = 15.sp)
+                    Button(onClick = onStart, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Blue)) {
+                        Text("Начать")
+                    }
+                }
+            }
+        }
+        item { HomeCard("Алфавит", "Сербская кириллица и латиница", onAlphabet) }
+        item { HomeCard("Уроки", "Слова, упражнения и короткие задания", onLessons) }
+        item { HomeCard("Повторение", "Карточки и работа над ошибками", onReview) }
+    }
+}
+
+@Composable
+private fun HomeCard(title: String, subtitle: String, action: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth().clickable { action() }, shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Text(subtitle, color = Muted, fontSize = 14.sp)
         }
     }
 }
 
 @Composable
-private fun SimpleScreen(title: String, subtitle: String) {
-    Column(
-        Modifier.fillMaxSize().background(PageBackground).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(title, color = MainText, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = SecondaryText)
+private fun DictionaryScreen() {
+    var query by remember { mutableStateOf("") }
+    val words = remember {
+        SerbianAlphabet.letters.map { Triple(it.exampleLatin, it.exampleCyrillic, it.exampleRussian) }
+            .distinctBy { it.first.lowercase() }.sortedBy { it.first }
+    }
+    val filtered = words.filter { (latin, cyr, ru) ->
+        query.isBlank() || latin.contains(query, true) || cyr.contains(query, true) || ru.contains(query, true)
+    }
+    Column(Modifier.fillMaxSize()) {
+        PageHeader("Словарь", "Сербские слова и перевод", top = 38)
+        Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Default.Search, contentDescription = null, tint = Muted)
+            BasicTextField(value = query, onValueChange = { query = it }, modifier = Modifier.weight(1f),
+                singleLine = true, textStyle = LocalTextStyle.current.copy(color = Ink, fontSize = 16.sp),
+                decorationBox = { inner -> if (query.isEmpty()) Text("Поиск слова или перевода", color = Muted); inner() })
+            if (query.isNotEmpty()) Text("Очистить", color = Blue, modifier = Modifier.clickable { query = "" })
+        }
+        Text("Примеры слов", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 22.dp, top = 18.dp, bottom = 8.dp))
+        LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(filtered) { (latin, cyr, ru) ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(15.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("$latin  ·  $cyr", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                            Text(ru, color = Muted, fontSize = 14.sp)
+                        }
+                    }
+                }
+            }
+            if (filtered.isEmpty()) item { Text("Ничего не найдено", color = Muted, modifier = Modifier.padding(20.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun PhrasebookScreen() {
+    val topics = listOf("Знакомство", "Семья", "Дом и квартира", "Город и транспорт", "Покупки", "Досуг",
+        "Еда и напитки", "Путешествие", "Услуги", "Здоровье", "Деньги", "Офис", "О Сербии")
+    var expanded by remember { mutableStateOf(-1) }
+    Column(Modifier.fillMaxSize()) {
+        PageHeader("Разговорник", "Полезные фразы по темам", top = 38)
+        LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            items(topics.size) { index ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth().clickable { expanded = if (expanded == index) -1 else index }) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(topics[index], color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                            Text(if (expanded == index) "−" else "+", color = Blue, fontSize = 22.sp)
+                        }
+                        if (expanded == index) {
+                            Divider(color = Page)
+                            Text("Dobar dan.  ·  Добар дан.", color = Ink, fontWeight = FontWeight.Medium)
+                            Text("Добрый день.", color = Muted, fontSize = 14.sp)
+                            Text("Hvala.  ·  Хвала.", color = Ink, fontWeight = FontWeight.Medium)
+                            Text("Спасибо.", color = Muted, fontSize = 14.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileScreen() {
+    Column(Modifier.fillMaxSize()) {
+        PageHeader("Профиль", "Твой прогресс обучения", top = 46)
+        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("Мой прогресс", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("Начни заниматься, чтобы здесь появилась статистика.", color = Muted)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatCard("0", "Слов изучено", Modifier.weight(1f))
+                StatCard("0", "Дней подряд", Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatCard(value: String, label: String, modifier: Modifier = Modifier) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(value, color = Blue, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Muted, fontSize = 13.sp)
+        }
+    }
+}
+
+@Composable
+private fun AlphabetScreen(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Назад") }
+            Column {
+                Text("Алфавит", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text("30 букв · латиница и кириллица", color = Muted, fontSize = 13.sp)
+            }
+        }
+        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(SerbianAlphabet.letters) { letter ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(letter.latin, color = Blue, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(54.dp))
+                        Text(letter.cyrillic, color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(54.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(letter.exampleLatin + " · " + letter.exampleCyrillic, color = Ink, fontWeight = FontWeight.Medium)
+                            Text(letter.exampleRussian + " · " + letter.pronunciationRu, color = Muted, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LessonScreen(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        PageHeader("Уроки", "Начните с базовых слов", top = 38)
+        Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clickable { }, colors = CardDefaults.cardColors(containerColor = Color.White),
+            shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Первые слова", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("Знакомство с простыми сербскими словами", color = Muted)
+                Text("Урок скоро станет доступен", color = Blue, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        TextButton(onClick = onBack, modifier = Modifier.padding(start = 12.dp)) { Text("Назад") }
+    }
+}
+
+@Composable
+private fun ReviewScreen(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        PageHeader("Повторение", "Закрепляйте изученные слова", top = 38)
+        Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White),
+            shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Пока нечего повторять", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("Изученные слова появятся здесь автоматически.", color = Muted)
+            }
+        }
+        TextButton(onClick = onBack, modifier = Modifier.padding(start = 12.dp)) { Text("Назад") }
     }
 }
