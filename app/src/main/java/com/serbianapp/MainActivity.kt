@@ -677,13 +677,53 @@ private fun LessonScreen(onBack: () -> Unit) {
 
 @Composable
 private fun ReviewScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val reviewItems = LearningProgressStore.reviewedWords(context).mapNotNull { entry ->
+        val parts = entry.split("|||", limit = 2)
+        if (parts.size == 2) parts[0] to parts[1] else null
+    }
+    val wrongItems = LearningProgressStore.wrongQuestions(context)
+    var showMistakes by remember { mutableStateOf(false) }
+    val visibleItems = if (showMistakes) reviewItems.filter { it.first in wrongItems } else reviewItems
     Column(Modifier.fillMaxSize()) {
-        PageHeader(tr("review_title"), tr("review_desc"), top = 38)
-        Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White),
-            shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(tr("nothing_review"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text(tr("review_empty"), color = Muted)
+        PageHeader(tr("review_title"), "${reviewItems.size} ${tr("reviewed_words")}", top = 24)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(selected = !showMistakes, onClick = { showMistakes = false }, label = { Text(tr("all_words")) })
+            FilterChip(selected = showMistakes, onClick = { showMistakes = true }, label = { Text("${tr("mistakes")} (${wrongItems.size})") })
+        }
+        if (visibleItems.isEmpty()) {
+            Card(
+                Modifier.padding(20.dp).fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("nothing_review"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(tr("review_empty"), color = Muted)
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                items(visibleItems) { (prompt, answer) ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(prompt, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                            Text(answer, color = Blue, fontSize = 15.sp)
+                            if (prompt in wrongItems) Text(tr("mistakes"), color = Color(0xFFE34B4B), fontSize = 11.sp)
+                        }
+                    }
+                }
             }
         }
         TextButton(onClick = onBack, modifier = Modifier.padding(start = 12.dp)) { Text(tr("back")) }
