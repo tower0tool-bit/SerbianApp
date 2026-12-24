@@ -373,10 +373,21 @@ private fun PhrasebookScreen() {
 @Composable
 private fun ProfileScreen(selectedLanguage: UiLanguage, onLanguageChange: (UiLanguage) -> Unit) {
     var languageMenu by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize()) {
-        PageHeader(tr("profile"), tr("progress"), top = 46)
-        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+    val context = LocalContext.current
+    val totalTests = LearningProgressStore.totalTests(context)
+    val correct = LearningProgressStore.totalCorrect(context)
+    val wrong = LearningProgressStore.totalWrong(context)
+    val answered = correct + wrong
+    val accuracy = if (answered == 0) 0 else correct * 100 / answered
+    val reviewed = LearningProgressStore.reviewedWords(context).size
+    val streak = LearningProgressStore.streakDays(context)
+    val level = LearningProgressStore.unlockedLevel(context)
+    val lastScore = LearningProgressStore.lastScore(context)
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { PageHeader(tr("profile"), tr("progress"), top = 46) }
+        item {
+            Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(tr("language"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Box {
@@ -389,15 +400,35 @@ private fun ProfileScreen(selectedLanguage: UiLanguage, onLanguageChange: (UiLan
                     }
                 }
             }
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        }
+        item {
+            Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(tr("my_progress"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Text(tr("progress_empty"), color = Muted)
+                    Text(if (totalTests == 0) tr("progress_empty") else tr("stats_keep_going"), color = Muted)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCard("0", tr("words_learned"), Modifier.weight(1f))
-                StatCard("0", tr("days_streak"), Modifier.weight(1f))
+        }
+        item { Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatCard(totalTests.toString(), tr("tests_completed"), Modifier.weight(1f))
+            StatCard("$accuracy%", tr("accuracy"), Modifier.weight(1f))
+        } }
+        item { Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatCard(correct.toString(), tr("correct_answers"), Modifier.weight(1f))
+            StatCard(wrong.toString(), tr("mistakes"), Modifier.weight(1f))
+        } }
+        item { Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatCard(reviewed.toString(), tr("reviewed_words"), Modifier.weight(1f))
+            StatCard(streak.toString(), tr("days_streak"), Modifier.weight(1f))
+        } }
+        item {
+            Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("learning_details"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text("${tr("current_level")}: ${listOf(tr("beginner"), tr("basic"), tr("intermediate"), tr("advanced"), tr("pro"))[level.coerceIn(0, 4)]}", color = Muted)
+                    Text("${tr("last_result")}: $lastScore/10", color = Muted)
+                    LinearProgressIndicator(progress = { accuracy / 100f }, modifier = Modifier.fillMaxWidth(), color = Blue, trackColor = Page)
+                }
             }
         }
     }
