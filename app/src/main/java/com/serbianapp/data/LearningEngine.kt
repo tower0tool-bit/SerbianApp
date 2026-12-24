@@ -80,7 +80,7 @@ data class TestQuestion(
 )
 
 object LearningTestFactory {
-    fun create(words: List<LearningWord>, section: Int, level: Int): List<TestQuestion> {
+    fun create(words: List<LearningWord>, section: Int, level: Int, learningRussian: Boolean = false): List<TestQuestion> {
         if (words.size < 4) return emptyList()
         val start = ((section - 1).coerceAtLeast(0) * 100).coerceAtMost((words.size - 1).coerceAtLeast(0))
         val pool = words.drop(start).take(100).ifEmpty { words.take(100) }
@@ -93,7 +93,15 @@ object LearningTestFactory {
                 3 -> true
                 else -> index % 3 != 0
             }
-            if (writing) {
+            if (writing && learningRussian) {
+                TestQuestion(
+                    prompt = "Напишите по-русски: ${word.latin} · ${word.cyrillic}",
+                    answer = word.russian.substringBefore(';').trim(),
+                    accepted = setOf(word.russian.substringBefore(';').trim()),
+                    options = emptyList(),
+                    writing = true
+                )
+            } else if (writing) {
                 TestQuestion(
                     prompt = "Напишите на сербском: ${word.russian.substringBefore(';').trim()}",
                     answer = word.latin,
@@ -101,18 +109,28 @@ object LearningTestFactory {
                     options = emptyList(),
                     writing = true
                 )
+            } else if (learningRussian) {
+                val correct = word.latin
+                val distractors = pool.filter { it.id != word.id }.map { it.latin }
+                    .filter { it.isNotBlank() && !it.equals(correct, true) }.distinct().shuffled().take(3)
+                TestQuestion(
+                    prompt = word.russian.substringBefore(';').trim(),
+                    answer = correct,
+                    accepted = setOf(correct),
+                    options = (distractors + correct).distinct().shuffled().take(4),
+                    writing = false
+                )
             } else {
                 val correct = word.russian.substringBefore(';').trim()
                 val distractors = pool.filter { it.id != word.id }
                     .map { it.russian.substringBefore(';').trim() }
                     .filter { it.isNotBlank() && !it.equals(correct, true) }
                     .distinct().shuffled().take(3)
-                val choices = (distractors + correct).distinct().shuffled().take(4)
                 TestQuestion(
                     prompt = "${word.latin} · ${word.cyrillic}",
                     answer = correct,
                     accepted = setOf(correct),
-                    options = choices,
+                    options = (distractors + correct).distinct().shuffled().take(4),
                     writing = false
                 )
             }
