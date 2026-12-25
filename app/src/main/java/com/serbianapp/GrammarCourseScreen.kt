@@ -144,14 +144,19 @@ fun GrammarCourseScreen(onBack: () -> Unit) {
                                 }
                             }
                             if (checked) {
-                                Text(lesson.question.note, color = if (chosen == lesson.question.answer) Color(0xFF65D6A5) else Color(0xFFFF8585), fontSize = 12.sp)
-                                if (chosen == lesson.question.answer) {
-                                    completed = completed + lesson.id
-                                    prefs.edit().putStringSet("completed", completed).apply()
+                                if (chosen != lesson.question.answer) {
+                                    Text("Правильный ответ: ${lesson.question.answer}", color = Color(0xFF65D6A5), fontSize = 12.sp)
                                 }
+                                Text(lesson.question.note, color = if (chosen == lesson.question.answer) Color(0xFF65D6A5) else Color(0xFFFF8585), fontSize = 12.sp)
                             }
                             Button(
-                                onClick = { checked = true },
+                                onClick = {
+                                    checked = true
+                                    if (chosen == lesson.question.answer) {
+                                        completed = completed + lesson.id
+                                        prefs.edit().putStringSet("completed", completed).apply()
+                                    }
+                                },
                                 enabled = chosen != null && !checked,
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF78CDBA), contentColor = Color(0xFF102019))
