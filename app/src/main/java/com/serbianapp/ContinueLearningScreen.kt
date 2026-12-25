@@ -271,36 +271,83 @@ private fun normalizeSerbianAnswer(value: String): String =
 
 @Composable
 private fun GlassShatterOverlay(progress: Float) {
-    Canvas(modifier = Modifier.fillMaxWidth().height(58.dp)) {
-        val columns = 4
-        val rows = 2
-        val cellW = size.width / columns
-        val cellH = size.height / rows
-        val fall = ((progress - 0.24f) / 0.76f).coerceIn(0f, 1f)
-        for (row in 0 until rows) {
-            for (column in 0 until columns) {
-                val x0 = column * cellW
-                val y0 = row * cellH
-                val x1 = x0 + cellW
-                val y1 = y0 + cellH
-                val triangles = listOf(
-                    listOf(Offset(x0, y0), Offset(x1, y0), Offset(x1, y1)),
-                    listOf(Offset(x0, y0), Offset(x1, y1), Offset(x0, y1))
-                )
-                triangles.forEachIndexed { triangleIndex, points ->
-                    val centerX = points.map { it.x }.average().toFloat()
-                    val centerY = points.map { it.y }.average().toFloat()
-                    val direction = (column - 1.5f) * 0.55f + if (triangleIndex == 0) 0.16f else -0.16f
-                    val dx = direction * size.width * 0.34f * fall
-                    val dy = (size.height * (0.9f + row * 0.24f) + column * 7f) * fall
-                    val path = Path().apply {
-                        moveTo(points[0].x + dx, points[0].y + dy)
-                        lineTo(points[1].x + dx, points[1].y + dy)
-                        lineTo(points[2].x + dx, points[2].y + dy)
-                        close()
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val crackPhase = (progress / 0.38f).coerceIn(0f, 1f)
+        val fall = ((progress - 0.30f) / 0.70f).coerceIn(0f, 1f)
+        val w = size.width
+        val h = size.height
+
+        // Неровные основные трещины и ответвления — рисунок стабилен между кадрами.
+        val cracks = listOf(
+            listOf(0.00f to 0.58f, 0.08f to 0.43f, 0.15f to 0.51f, 0.22f to 0.29f, 0.31f to 0.39f, 0.40f to 0.17f, 0.49f to 0.33f, 0.58f to 0.21f, 0.68f to 0.42f, 0.77f to 0.24f, 0.87f to 0.39f, 0.95f to 0.20f, 1.00f to 0.30f),
+            listOf(0.04f to  1.00f, 0.12f to 0.78f, 0.20f to 0.91f, 0.29f to 0.65f, 0.38f to 0.77f, 0.47f to 0.54f, 0.57f to 0.70f, 0.67f to 0.49f, 0.77f to 0.65f, 0.88f to 0.43f, 0.97f to 0.56f),
+            listOf(0.20f to 0.91f, 0.17f to 0.68f, 0.22f to 0.51f, 0.17f to 0.31f, 0.24f to 0.12f),
+            listOf(0.39f to 0.77f, 0.36f to 0.55f, 0.42f to 0.40f, 0.37f to 0.19f, 0.43f to 0.00f),
+            listOf(0.57f to 0.70f, 0.62f to 0.88f, 0.70f to 0.98f, 0.75f to 0.78f, 0.82f to 0.65f, 0.91f to 0.78f),
+            listOf(0.77f to 0.65f, 0.74f to 0.45f, 0.80f to 0.29f, 0.76f to 0.08f),
+            listOf(0.47f to 0.54f, 0.51f to 0.38f, 0.48f to 0.20f, 0.54f to 0.04f),
+            listOf(0.08f to 0.43f, 0.04f to 0.24f, 0.10f to 0.08f),
+            listOf(0.87f to 0.39f, 0.91f to 0.20f, 0.98f to 0.04f)
+        )
+
+        if (progress < 0.48f) {
+            cracks.forEachIndexed { index, points ->
+                val path = Path().apply {
+                    points.forEachIndexed { pointIndex, point ->
+                        val x = point.first * w
+                        val y = point.second * h
+                        if (pointIndex == 0) moveTo(x, y) else lineTo(x, y)
                     }
-                    drawPath(path, color = Color(0xFF4B2C2C).copy(alpha = 1f - fall * 0.35f))
-                    drawPath(path, color = Color(0xFFFFD8D8).copy(alpha = (1f - fall) * 0.9f), style = Stroke(width = 1.35.dp.toPx()))
+                }
+                drawPath(
+                    path = path,
+                    color = Color(0xFF050907).copy(alpha = crackPhase * 0.96f),
+                    style = Stroke(width = if (index < 2) 4.2.dp.toPx() else 3.1.dp.toPx())
+                )
+                drawPath(
+                    path = path,
+                    color = Color(0xFFB7C9C0).copy(alpha = crackPhase * 0.32f),
+                    style = Stroke(width = 1.dp.toPx())
+                )
+            }
+        }
+
+        if (progress >= 0.30f) {
+            val columns = 5
+            val rows = 2
+            val cellW = w / columns
+            val cellH = h / rows
+            for (row in 0 until rows) {
+                for (column in 0 until columns) {
+                    val left = column * cellW
+                    val top = row * cellH
+                    val seed = (row * 7 + column * 13).toFloat()
+                    val a = Offset(left, top + cellH * (0.12f + (column % 2) * 0.12f))
+                    val b = Offset(left + cellW * (0.78f + (row % 2) * 0.16f), top)
+                    val c = Offset(left + cellW, top + cellH * (0.72f + (column % 2) * 0.12f))
+                    val d = Offset(left + cellW * (0.18f + (row % 2) * 0.12f), top + cellH)
+                    val center = Offset(left + cellW * (0.43f + (column % 2) * 0.12f), top + cellH * 0.48f)
+                    val pieces = listOf(
+                        listOf(a, b, center), listOf(b, c, center),
+                        listOf(c, d, center), listOf(d, a, center)
+                    )
+                    pieces.forEachIndexed { pieceIndex, points ->
+                        val drift = ((column - 2) * 0.42f + (pieceIndex - 1.5f) * 0.10f)
+                        val dx = drift * w * 0.20f * fall
+                        val dy = (h * (0.85f + (pieceIndex % 2) * 0.28f) + seed) * fall
+                        val path = Path().apply {
+                            moveTo(points[0].x + dx, points[0].y + dy)
+                            lineTo(points[1].x + dx, points[1].y + dy)
+                            lineTo(points[2].x + dx, points[2].y + dy)
+                            close()
+                        }
+                        drawPath(path, Color(0xFF4B2C2C).copy(alpha = 1f - fall))
+                        drawPath(
+                            path,
+                            Color(0xFF050907).copy(alpha = (1f - fall) * 0.85f),
+                            style = Stroke(width = 1.4.dp.toPx())
+                        )
+                    }
                 }
             }
         }
