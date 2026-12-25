@@ -11,12 +11,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -196,22 +198,57 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
                 } else {
                     q.options.forEach { option ->
                         val targetColor = when {
-                            selected != null && option == q.answer -> Color(0xFF1F4337)
+                            selected != null && option == q.answer -> Color(0xFF28664D)
                             selected == "wrong" && option == chosenWrong -> Color(0xFF4B2C2C)
                             else -> Color(0xFF1B2A24)
                         }
                         val animatedColor by animateColorAsState(targetColor, label = "answer-color")
-                        val scale by animateFloatAsState(if (selected == "wrong" && option == chosenWrong) .82f else 1f, label = "answer-scale")
-                        val opacity by animateFloatAsState(if (selected == "wrong" && option == chosenWrong) .18f else 1f, label = "answer-opacity")
+                        val isChosenWrong = selected == "wrong" && option == chosenWrong
+                        val isCorrectAnswer = selected != null && option == q.answer
+                        val scale by animateFloatAsState(
+                            targetValue = if (isChosenWrong) 0.72f else 1f,
+                            animationSpec = androidx.compose.animation.core.tween(520),
+                            label = "answer-scale"
+                        )
+                        val opacity by animateFloatAsState(
+                            targetValue = if (isChosenWrong) 0f else 1f,
+                            animationSpec = androidx.compose.animation.core.tween(520),
+                            label = "answer-opacity"
+                        )
+                        val rotation by animateFloatAsState(
+                            targetValue = if (isChosenWrong) 4f else 0f,
+                            animationSpec = androidx.compose.animation.core.tween(260),
+                            label = "answer-shatter-rotation"
+                        )
                         Card(
-                            modifier = Modifier.fillMaxWidth().scale(scale).alpha(opacity).clickable(enabled = selected == null) {
+                            modifier = Modifier.fillMaxWidth()
+                                .graphicsLayer { rotationZ = if (isChosenWrong) rotation else 0f }
+                                .scale(scale).alpha(opacity).clickable(enabled = selected == null) {
                                 if (option == q.answer) submit(true) else { chosenWrong = option; selected = "wrong"; wrong.add(q) }
                             },
                             colors = CardDefaults.cardColors(containerColor = animatedColor),
                             shape = RoundedCornerShape(15.dp)
                         ) {
-                            Text(option, modifier = Modifier.fillMaxWidth().padding(17.dp),
-                                color = Color(0xFFE7F0EA), fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 17.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    option,
+                                    modifier = Modifier.weight(1f),
+                                    color = Color(0xFFE7F0EA),
+                                    fontSize = 16.sp,
+                                    fontWeight = if (isCorrectAnswer) FontWeight.Bold else FontWeight.Medium
+                                )
+                                if (isCorrectAnswer) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = tr("correct"),
+                                        tint = Color(0xFF8AF0B8),
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
