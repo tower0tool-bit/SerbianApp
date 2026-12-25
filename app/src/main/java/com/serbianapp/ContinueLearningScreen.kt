@@ -9,6 +9,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -205,48 +209,42 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
                         val animatedColor by animateColorAsState(targetColor, label = "answer-color")
                         val isChosenWrong = selected == "wrong" && option == chosenWrong
                         val isCorrectAnswer = selected != null && option == q.answer
-                        val scale by animateFloatAsState(
-                            targetValue = if (isChosenWrong) 0.72f else 1f,
-                            animationSpec = androidx.compose.animation.core.tween(520),
-                            label = "answer-scale"
-                        )
-                        val opacity by animateFloatAsState(
-                            targetValue = if (isChosenWrong) 0f else 1f,
-                            animationSpec = androidx.compose.animation.core.tween(520),
-                            label = "answer-opacity"
-                        )
-                        val rotation by animateFloatAsState(
-                            targetValue = if (isChosenWrong) 4f else 0f,
-                            animationSpec = androidx.compose.animation.core.tween(260),
-                            label = "answer-shatter-rotation"
+                        val shatterProgress by animateFloatAsState(
+                            targetValue = if (isChosenWrong) 1f else 0f,
+                            animationSpec = androidx.compose.animation.core.tween(1050),
+                            label = "answer-glass-shatter"
                         )
                         Card(
-                            modifier = Modifier.fillMaxWidth()
-                                .graphicsLayer { rotationZ = if (isChosenWrong) rotation else 0f }
-                                .scale(scale).alpha(opacity).clickable(enabled = selected == null) {
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = selected == null) {
                                 if (option == q.answer) submit(true) else { chosenWrong = option; selected = "wrong"; wrong.add(q) }
                             },
                             colors = CardDefaults.cardColors(containerColor = animatedColor),
                             shape = RoundedCornerShape(15.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 17.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    option,
-                                    modifier = Modifier.weight(1f),
-                                    color = Color(0xFFE7F0EA),
-                                    fontSize = 16.sp,
-                                    fontWeight = if (isCorrectAnswer) FontWeight.Bold else FontWeight.Medium
-                                )
-                                if (isCorrectAnswer) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = tr("correct"),
-                                        tint = Color(0xFF8AF0B8),
-                                        modifier = Modifier.size(22.dp)
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 17.dp)
+                                        .alpha(if (isChosenWrong && shatterProgress > 0.12f) 0f else 1f),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        option,
+                                        modifier = Modifier.weight(1f),
+                                        color = Color(0xFFE7F0EA),
+                                        fontSize = 16.sp,
+                                        fontWeight = if (isCorrectAnswer) FontWeight.Bold else FontWeight.Medium
                                     )
+                                    if (isCorrectAnswer) {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = tr("correct"),
+                                            tint = Color(0xFF8AF0B8),
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                }
+                                if (isChosenWrong) {
+                                    GlassShatterOverlay(progress = shatterProgress)
                                 }
                             }
                         }
@@ -269,3 +267,42 @@ fun ContinueLearningScreen(cyrillicMode: Boolean = false, onBack: () -> Unit) {
 
 private fun normalizeSerbianAnswer(value: String): String =
     value.trim().lowercase().replace(Regex("\\s+"), " ")
+
+
+@Composable
+private fun GlassShatterOverlay(progress: Float) {
+    Canvas(modifier = Modifier.fillMaxWidth().height(58.dp)) {
+        val columns = 4
+        val rows = 2
+        val cellW = size.width / columns
+        val cellH = size.height / rows
+        val fall = ((progress - 0.24f) / 0.76f).coerceIn(0f, 1f)
+        for (row in 0 until rows) {
+            for (column in 0 until columns) {
+                val x0 = column * cellW
+                val y0 = row * cellH
+                val x1 = x0 + cellW
+                val y1 = y0 + cellH
+                val triangles = listOf(
+                    listOf(Offset(x0, y0), Offset(x1, y0), Offset(x1, y1)),
+                    listOf(Offset(x0, y0), Offset(x1, y1), Offset(x0, y1))
+                )
+                triangles.forEachIndexed { triangleIndex, points ->
+                    val centerX = points.map { it.x }.average().toFloat()
+                    val centerY = points.map { it.y }.average().toFloat()
+                    val direction = (column - 1.5f) * 0.55f + if (triangleIndex == 0) 0.16f else -0.16f
+                    val dx = direction * size.width * 0.34f * fall
+                    val dy = (size.height * (0.9f + row * 0.24f) + column * 7f) * fall
+                    val path = Path().apply {
+                        moveTo(points[0].x + dx, points[0].y + dy)
+                        lineTo(points[1].x + dx, points[1].y + dy)
+                        lineTo(points[2].x + dx, points[2].y + dy)
+                        close()
+                    }
+                    drawPath(path, color = Color(0xFF4B2C2C).copy(alpha = 1f - fall * 0.35f))
+                    drawPath(path, color = Color(0xFFFFD8D8).copy(alpha = (1f - fall) * 0.9f), style = Stroke(width = 1.35.dp.toPx()))
+                }
+            }
+        }
+    }
+}
