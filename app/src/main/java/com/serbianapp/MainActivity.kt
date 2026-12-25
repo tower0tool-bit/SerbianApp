@@ -663,18 +663,7 @@ private fun AlphabetScreen(onBack: () -> Unit) {
 
 @Composable
 private fun LessonScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        PageHeader(tr("lessons"), tr("lessons_start"), top = 38)
-        Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clickable { }, colors = CardDefaults.cardColors(containerColor = Surface),
-            shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(tr("first_words"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text(tr("lesson_intro"), color = Muted)
-                Text(tr("lesson_soon"), color = Blue, fontWeight = FontWeight.SemiBold)
-            }
-        }
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 12.dp)) { Text(tr("back")) }
-    }
+    GrammarCourseScreen(onBack = onBack)
 }
 
 @Composable
